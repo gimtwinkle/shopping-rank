@@ -1,0 +1,10 @@
+.env*
+!.env.example
+node_modules/
+.corepack/
+.pnpm-store/
+.next/
+next-env.d.ts
+*.tsbuildinfo
+.npm-cache/
+/.git-metadata-backup/
