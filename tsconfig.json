@@ -1,4 +1,4 @@
-﻿{
+{
     "compilerOptions":  {
                             "target":  "ES2017",
                             "lib":  [
@@ -26,6 +26,7 @@
     "include":  [
                     "next-env.d.ts",
                     "**/*.ts",
+                    "**/*.mts",
                     "**/*.tsx",
                     ".next/types/**/*.ts",
                     ".next/dev/types/**/*.ts"
