@@ -3,6 +3,7 @@ import type { Category } from '@/lib/categories';
 import { beautyBrands } from '@/lib/beauty-brands';
 import { fitsChoice, itemFor } from '@/lib/guides';
 import type { Unlisted } from '@/lib/unlisted';
+import { isDescription, isKnownBrand, itemBrands } from '@/lib/item-brands';
 import { NAVER_ITEMS } from '@/lib/naver-items';
 import { looksOutdated } from '@/lib/outdated';
 import type { CoupangProduct } from './coupang';
@@ -17,6 +18,9 @@ const MAX_CANDIDATES = 9;
 const BEAUTY = '50000002';
 // A brand missing from Coupang's results, or found only as an old product, costs one more Coupang search.
 const MAX_LOOKUPS = 8;
+const MAX_NAME_LOOKUPS = 5;
+// Lower places have too few clicks to call popular or to recommend from.
+const MAX_RANK = 10;
 
 export type PopularKeyword = { rank: number; keyword: string; score: number; product: CoupangProduct };
 /** Click growth over the last five reported days against the same weekdays a week earlier. */
@@ -31,6 +35,8 @@ export type NaverPopular =
       rising: RisingKeyword[];
       /** Set when brands were ranked by the whole item because the chosen type has too few clicks. */
       basis?: { item: string; type: string };
+      /** Set when brands were ranked by clicks on their name alone. */
+      byName?: boolean;
       from: string;
       to: string;
     }
@@ -68,7 +74,7 @@ function candidates(query: string, products: CoupangProduct[]) {
   for (const product of products) {
     const brand = product.name.replace(/\[[^\]]*\]|\([^)]*\)/g, ' ').trim().split(/[\s,/]+/)[0];
     // "20L" or "34인치" is a size, not a brand (2080 is one).
-    if (brand.length < 2 || /^\d+(\.\d+)?(l|리터|인치|구|종|cm|mm|ml|g|w)/i.test(brand) || brand.includes(query) || query.includes(brand)) continue;
+    if (brand.length < 2 || /^\d+(\.\d+)?(l|리터|인치|구|종|cm|mm|ml|g|w)/i.test(brand) || isDescription(brand) || brand.includes(query) || query.includes(brand)) continue;
     const keyword = `${brand} ${query}`;
     const known = found.get(keyword);
     if (known ? looksOutdated(known.name) && !looksOutdated(product.name) : found.size < MAX_CANDIDATES) {
@@ -84,13 +90,20 @@ type Clicks = { keyword: string; clicks: number; growth: number | null };
 const day = (ago: number) => new Date(Date.now() + 9 * 3_600_000 - ago * 86_400_000).toISOString().slice(0, 10);
 const days = (oldest: number, newest: number) => Array.from({ length: oldest - newest + 1 }, (_, i) => day(oldest - i));
 
+const wait = (ms: number) => new Promise<undefined>(resolve => setTimeout(resolve, ms));
+// Most answers take under half a second. One that doesn't is usually quicker to ask for again.
+const SLOW = 1_200;
+
 /** Seven-day clicks relative to the busiest keyword-day in this request. null when Naver errors. */
 async function fetchClicks(category: string, keywords: string[], headers: HeadersInit): Promise<Clicks[] | null> {
+  const first = requestClicks(category, keywords, headers);
+  const quick = await Promise.race([first, wait(SLOW)]);
+  if (quick) return quick;
   // Naver intermittently fails with an internal error that clears on a second try.
-  const first = await requestClicks(category, keywords, headers);
-  if (first) return first;
-  await new Promise(resolve => setTimeout(resolve, 500));
-  return requestClicks(category, keywords, headers);
+  if (quick === null) await wait(500);
+  const second = requestClicks(category, keywords, headers);
+  const answered = [first, second].map(request => request.then(clicks => clicks ?? Promise.reject(new Error('no answer'))));
+  return Promise.any(answered).catch(() => null);
 }
 
 async function requestClicks(category: string, keywords: string[], headers: HeadersInit): Promise<Clicks[] | null> {
@@ -107,7 +120,7 @@ async function requestClicks(category: string, keywords: string[], headers: Head
       }),
       next: { revalidate: 3600 },
       redirect: 'manual', // Workers don't support 'error'; a redirect still fails the ok check.
-      signal: AbortSignal.timeout(6_000),
+      signal: AbortSignal.timeout(3_500),
     });
     if (!response.ok) {
       console.error('[naver] HTTP', response.status, category, keywords, (await response.text()).slice(0, 200));
@@ -140,19 +153,60 @@ async function requestClicks(category: string, keywords: string[], headers: Head
 
 const ranked = (items: Clicks[]) => items.filter(item => item.clicks > 0).sort((a, b) => b.clicks - a.clicks);
 
-export async function naverPopular(query: string, products: CoupangProduct[]): Promise<NaverPopular> {
+const MAX_WAIT = 8_000;
+const ENOUGH_BRANDS = 10;
+
+const listedBrands = (category: string, query: string, products: CoupangProduct[]) =>
+  category === BEAUTY ? beautyBrands(query) : itemBrands(query, products.map(product => product.category));
+
+const ALL_CATEGORIES = Array.from({ length: 10 }, (_, i) => String(50000000 + i));
+
+/** The categories in which Naver has clicks for this word. */
+async function categoriesWith(word: string, categories: string[]) {
+  const headers = naverHeaders();
+  if (!headers) return [];
+  const clicks = await Promise.all(categories.map(category => fetchClicks(category, [word], headers)));
+  return categories.filter((_, i) => (clicks[i]?.[0]?.clicks ?? 0) > 0);
+}
+
+/** Naver is now and then very slow with words it hasn't seen. Give up rather than keep people waiting. */
+export function naverPopular(query: string, products: CoupangProduct[]): Promise<NaverPopular> {
+  const late = new Promise<NaverPopular>(resolve => setTimeout(resolve, MAX_WAIT, { status: 'failed' }));
+  return Promise.race([findPopular(query, products), late]);
+}
+
+async function findPopular(query: string, products: CoupangProduct[]): Promise<NaverPopular> {
   const chosen = itemFor(query);
-  if (!chosen) return rankClicks(query, products, categoriesFor(query, products));
+  if (!chosen) {
+    if (!naverHeaders()) return { status: 'unconfigured' };
+    if (!products.length) return { status: 'empty' };
+    // Naver files some goods elsewhere than Coupang, such as 코바늘 under furniture. One word is quick to
+    // look up everywhere, while comparing brands in a wrong category is slow.
+    const likely = categoriesFor(query, products);
+    let found = await categoriesWith(query, likely);
+    if (!found.length) found = await categoriesWith(query, ALL_CATEGORIES.filter(category => !likely.includes(category)));
+    const byItem = await rankClicks(query, products, found);
+    if (byItem.status === 'ok' && byItem.items.length > 1) return byItem;
+    // Nobody searches these with a brand, so compare the brands' names within the category.
+    const byName = await rankClicks(query, products, found.length ? found : likely.slice(0, 1), { nameOnly: true, budget: { left: MAX_NAME_LOOKUPS } });
+    return byName.status === 'ok' && (byItem.status !== 'ok' || byName.items.length > 1) ? { ...byName, byName: true } : byItem;
+  }
 
   const { guide, type } = chosen;
   const budget = { left: MAX_LOOKUPS };
   const fits = (name: string) => fitsChoice(chosen, name);
-  const own = { brands: guide.brands, fits, budget, search: type?.find ?? query };
-  const exact = await rankClicks(query, products, [guide.naver], own);
+  // A guide's category is a hand-written guess, so look elsewhere when Naver has no clicks there.
+  let found = await categoriesWith(guide.item, [guide.naver]);
+  if (!found.length) found = await categoriesWith(guide.item, ALL_CATEGORIES.filter(category => category !== guide.naver));
+  // A short brand list is only a start; the whole category's brands fill it up.
+  let brands = guide.brands.split(' ').filter(Boolean);
+  if (brands.length < ENOUGH_BRANDS) brands = [...new Set([...brands, ...listedBrands(found[0] ?? guide.naver, guide.item, products)])];
+  const own = { brands: brands.join(' '), fits, budget, search: type?.find ?? query };
+  const exact = await rankClicks(query, products, found, own);
   if (!type || (exact.status === 'ok' && exact.items.length >= 3)) return exact;
 
   // Few people click "brand + type + item", so rank brands by the item and show their product of this type.
-  const byItem = await rankClicks(guide.item, products, [guide.naver], own);
+  const byItem = await rankClicks(guide.item, products, found, own);
   if (byItem.status !== 'ok' || (exact.status === 'ok' && exact.items.length >= byItem.items.length)) return exact;
   return { ...byItem, basis: { item: guide.item, type: type.name } };
 }
@@ -226,7 +280,10 @@ export async function naverBrands({ word, naver, brands }: Unlisted) {
 async function findBrandProduct(keyword: string, brand: string, query: string, fits?: (name: string) => boolean) {
   const { products } = await coupangItem(keyword);
   const flat = (text: string) => text.replace(/\s/g, '').toLowerCase();
-  const own = products.filter(product => flat(product.name).includes(flat(brand)));
+  // One letter turns up inside other words, so it must stand alone.
+  const isBrand = (name: string) =>
+    brand.length > 1 ? flat(name).includes(flat(brand)) : name.split(/[\s,/()[\]]+/).some(word => word === brand || word === `${brand}러닝`);
+  const own = products.filter(product => isBrand(product.name));
   if (fits) {
     const fitting = own.filter(product => fits(product.name));
     return fitting.find(product => !looksOutdated(product.name)) ?? fitting[0];
@@ -258,6 +315,8 @@ type RankOptions = {
   fits?: (name: string) => boolean;
   /** Finds products with "brand + search" instead of "brand + query". */
   search?: string;
+  /** Counts clicks on the brand's name alone rather than "brand + query". */
+  nameOnly?: boolean;
   /** Coupang searches left, shared between attempts. */
   budget?: { left: number };
 };
@@ -266,28 +325,43 @@ async function rankClicks(
   query: string,
   products: CoupangProduct[],
   categories: string[],
-  { brands: extra, fits, search = query, budget = { left: MAX_LOOKUPS } }: RankOptions = {},
+  { brands: extra, fits, search = query, nameOnly = false, budget = { left: MAX_LOOKUPS } }: RankOptions = {},
 ): Promise<NaverPopular> {
   const headers = naverHeaders();
   if (!headers) return { status: 'unconfigured' };
   const fromCoupang = candidates(query, fits ? products.filter(product => fits(product.name)) : products);
+  // On its own, the first word of a product's name may be any word people click on.
+  if (nameOnly) {
+    for (const keyword of fromCoupang.keys()) if (!isKnownBrand(keyword.slice(0, -query.length - 1))) fromCoupang.delete(keyword);
+  }
+  // Rankings are kept by "brand + query"; this is the word whose clicks are counted.
+  const counted = (keyword: string) => (nameOnly ? keyword.slice(0, -query.length - 1) : keyword);
   const listed = extra ? extra.split(' ') : null;
 
   // Scores are only comparable within one category, so use the first one with data.
   let failed = false;
   for (const category of categories) {
     const productByKeyword = new Map(fromCoupang);
-    const brandByKeyword = new Map((listed ?? (category === BEAUTY ? beautyBrands(query) : [])).map(brand => [`${brand} ${query}`, brand]));
+    const brandByKeyword = new Map((listed ?? listedBrands(category, query, products)).map(brand => [`${brand} ${query}`, brand]));
+    if (nameOnly) {
+      for (const [keyword, brand] of brandByKeyword) if (!isKnownBrand(brand)) brandByKeyword.delete(keyword);
+    }
     const keywords = [...new Set([...fromCoupang.keys(), ...brandByKeyword.keys()])];
     if (!keywords.length) continue;
     // The bare query is the busiest word, which makes it a precise shared scale.
-    const compared = await compareClicks(category, [query, ...keywords], headers);
+    const compared = await compareClicks(category, [query, ...keywords.map(counted)], headers);
     if (!compared) {
       // Naver sometimes errors for a single category; the next one may still work.
       failed = true;
       continue;
     }
-    let brands = compared.filter(item => item.keyword !== query);
+    const clicksOf = new Map(compared.map(item => [item.keyword, item]));
+    let brands = keywords
+      .flatMap(keyword => {
+        const item = clicksOf.get(counted(keyword));
+        return item ? [{ ...item, keyword }] : [];
+      })
+      .sort((a, b) => b.clicks - a.clicks);
     // Someone searching for used goods wants them; otherwise look for a newer product.
     const wantsUsed = looksOutdated(query);
     const settled = new Set(
@@ -312,11 +386,16 @@ async function rankClicks(
       brands = brands.filter(item => !missing.has(item.keyword));
     }
     // Keep each brand's place even when brands we never looked up sit in between.
+    // Two names can lead to one product, such as a maker and its product line.
+    const shown = new Set<string>();
     const totals = brands
+      .filter(item => {
+        const id = productByKeyword.get(item.keyword)?.id;
+        return !id || (!shown.has(id) && shown.add(id));
+      })
       .map((item, i) => ({ ...item, rank: i + 1 }))
-      .filter(item => productByKeyword.has(item.keyword));
-    // One surviving keyword is not a ranking.
-    if (totals.length < 2) continue;
+      .filter(item => item.rank <= MAX_RANK && productByKeyword.has(item.keyword));
+    if (!totals.length) continue;
     const all = totals.map(({ rank, keyword, clicks }) => ({
       rank,
       keyword,

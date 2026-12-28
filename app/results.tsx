@@ -115,6 +115,10 @@ export async function Results({ query }: { query: string }) {
   // Started once, awaited by both the recommendation and the Naver list.
   const popular = naverPopular(query, products);
   const guide = guideFor(query);
+  const note =
+    !type ? '쿠팡 파트너스 검색 결과 순서예요. 쿠팡 사이트의 판매량순과는 달라요.'
+    : fitting.length ? `쿠팡 파트너스 검색 결과에서 제품 이름을 보고 ${type.name} 제품만 골랐어요. 쿠팡 사이트의 판매량순과는 달라요.`
+    : `이름에 ${type.name} 표시가 있는 제품이 없어 쿠팡 파트너스 검색 결과를 그대로 보여드려요.`;
   const category = products.map(p => categoryByName(p.category)).find(Boolean);
 
   return (
@@ -136,20 +140,24 @@ export async function Results({ query }: { query: string }) {
         <Rising top={compared} popular={popular} />
       </Suspense>
 
-      <section className="card">
-        <h2 className="market-title">네이버 {query} 인기 제품</h2>
-        <Suspense fallback={<p className="market-note" role="status">네이버 클릭 데이터를 확인하는 중…</p>}>
-          <NaverPopular result={popular} />
-        </Suspense>
-      </section>
+      <Suspense
+        fallback={
+          <section className="card">
+            <h2 className="market-title">네이버 {query} 인기 제품</h2>
+            <p className="market-note" role="status">네이버 클릭 데이터를 확인하는 중…</p>
+          </section>
+        }
+      >
+        <NaverPopular query={query} result={popular} />
+      </Suspense>
 
       <section className="card">
         <h2 className="market-title">쿠팡 {query} 검색 상위</h2>
-        {top.length ? <TopProducts products={top} note={
-          !type ? '쿠팡 파트너스 검색 결과 순서예요. 쿠팡 사이트의 판매량순과는 달라요.'
-            : fitting.length ? `쿠팡 파트너스 검색 결과에서 제품 이름을 보고 ${type.name} 제품만 골랐어요. 쿠팡 사이트의 판매량순과는 달라요.`
-              : `이름에 ${type.name} 표시가 있는 제품이 없어 쿠팡 파트너스 검색 결과를 그대로 보여드려요.`
-        } /> : <p className="market-note">{error ?? '쿠팡에서 맞는 상품을 찾지 못했어요.'}</p>}
+        {top.length ? (
+          <Suspense fallback={<TopProducts products={top} note={note} />}>
+            <CoupangList products={compared} note={note} popular={popular} />
+          </Suspense>
+        ) : <p className="market-note">{error ?? '쿠팡에서 맞는 상품을 찾지 못했어요.'}</p>}
         <a
           className={top.length ? 'market-link' : 'buy buy-wide'}
           href={moreUrl ?? coupangSearchUrl(query)}
@@ -286,6 +294,11 @@ async function NaverItems({ category }: { category: Category }) {
   );
 }
 
+async function CoupangList({ products, note, popular }: { products: CoupangProduct[]; note: string; popular: Promise<Popular> }) {
+  const shown = (await popular).status === 'ok' ? 5 : 10;
+  return <TopProducts products={products.slice(0, shown)} note={note} />;
+}
+
 function TopProducts({ products, note }: { products: CoupangProduct[]; note: string }) {
   return (
     <>
@@ -303,10 +316,14 @@ function TopProducts({ products, note }: { products: CoupangProduct[]; note: str
 
 /**
  * Among Naver's five, the lowest rank sum of those Coupang's results also hold, else Naver's first.
+ * Without Naver data, Coupang's first that isn't outdated.
  * Naver only ranks brands, so Coupang's place keeps a top brand's outdated product from winning.
  */
 function pickRecommendation(top: CoupangProduct[], popular: Popular) {
-  if (popular.status !== 'ok') return null;
+  if (popular.status !== 'ok') {
+    const product = top.find(p => !looksOutdated(p.name)) ?? top[0];
+    return product ? { product, naver: 0, coupang: top.indexOf(product) + 1 } : null;
+  }
   const items = popular.items.map(({ product, rank }) => ({
     product,
     naver: rank,
@@ -328,7 +345,7 @@ async function Recommendation({ top, popular }: { top: CoupangProduct[]; popular
         {product.imageUrl && <img src={product.imageUrl} alt="" referrerPolicy="no-referrer" />}
         <div>
           <p className="recommend-ranks">
-            <span>네이버 {naver}위</span>
+            {naver > 0 && <span>네이버 {naver}위</span>}
             {coupang > 0 && <span>쿠팡 검색 {coupang}위</span>}
           </p>
           <h3>{product.name}</h3>
@@ -344,7 +361,9 @@ async function Recommendation({ top, popular }: { top: CoupangProduct[]; popular
         </a>
       )}
       <p className="disclosure">
-        네이버 인기 순위를 우선으로 골랐어요. 네이버 순위는 브랜드 기준이에요. 이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.
+        {naver > 0
+          ? '네이버 인기 순위를 우선으로 골랐어요. 네이버 순위는 브랜드 기준이에요.'
+          : '네이버에서 브랜드별로 비교할 클릭이 적어 쿠팡 검색 결과에서 골랐어요.'} 이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.
       </p>
     </section>
   );
@@ -373,21 +392,19 @@ async function Rising({ top, popular }: { top: CoupangProduct[]; popular: Promis
   );
 }
 
-async function NaverPopular({ result }: { result: Promise<Popular> }) {
+/** Hidden without data: Coupang's list then grows to ten and leads the page. */
+async function NaverPopular({ query, result }: { query: string; result: Promise<Popular> }) {
   const popular = await result;
-  if (popular.status !== 'ok') {
-    return (
-      <p className="market-note">
-        {popular.status === 'empty' ? '비교할 만큼 클릭 데이터가 모이지 않은 물건이에요.' : '네이버 인기 데이터를 불러오지 못했어요.'}
-      </p>
-    );
-  }
+  if (popular.status !== 'ok') return null;
   return (
-    <>
+    <section className="card">
+      <h2 className="market-title">네이버 {query} 인기 제품</h2>
       <p className="how">
         {popular.basis
           ? `최근 7일 네이버 쇼핑에서 많이 클릭한 ${popular.basis.item} 브랜드의 ${popular.basis.type} 제품을 골랐어요.`
-          : '최근 7일 네이버 쇼핑에서 많이 클릭한 브랜드를 기준으로 골랐어요.'}
+          : popular.byName
+            ? '최근 7일 네이버 쇼핑에서 이름을 많이 찾은 브랜드 순서예요. 이 물건만의 순위는 아니에요.'
+            : '최근 7일 네이버 쇼핑에서 많이 클릭한 브랜드를 기준으로 골랐어요.'}
       </p>
       <ol className="top-products">
         {popular.items.map(({ rank, keyword, score, product }) => (
@@ -397,6 +414,6 @@ async function NaverPopular({ result }: { result: Promise<Popular> }) {
       <p className="disclosure">
         네이버 쇼핑 인사이트 {popular.from} ~ {popular.to} 기준, 1위를 100점으로 표시했어요. 가격과 구매는 쿠팡 기준이에요. 이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.
       </p>
-    </>
+    </section>
   );
 }
