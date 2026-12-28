@@ -21,26 +21,11 @@ const navigation: { name: Screen; icon: number }[] = [
   { name: '마이', icon: icons.profile },
 ];
 const marketLogos: Record<Market, number> = {
-  쿠팡: require('./assets/market-coupang.jpg'),
   '네이버 스토어': require('./assets/market-naverplus.jpg'),
+  'G마켓': require('./assets/market-gmarket.png'),
 };
 
 function MarketMark({ market, large = false }: { market: Market; large?: boolean }) {
-  if (market === '쿠팡') {
-    const size = large ? 43 : 22;
-    return (
-      <View accessible={!large} accessibilityRole="image" accessibilityLabel={market} style={[styles.mark, large && styles.largeMark, styles.coupangTile]}>
-        <View style={[styles.coupangCrop, { height: size * 0.32 }]}>
-          <Image
-            source={marketLogos[market]}
-            resizeMode="stretch"
-            style={{ position: 'absolute', width: size * 3.3, height: size * 1.7325, left: -size * 1.15, top: -size * 0.70625 }}
-          />
-        </View>
-      </View>
-    );
-  }
-
   return (
     <Image
       accessible={!large}
@@ -52,10 +37,13 @@ function MarketMark({ market, large = false }: { market: Market; large?: boolean
   );
 }
 
-function RankedProduct({ product, rank, wow, saved, onSave }: {
+function lowestPrice(product: SampleProduct) {
+  return Math.min(product.naverPrice, product.gmarketPrice);
+}
+
+function RankedProduct({ product, rank, saved, onSave }: {
   product: SampleProduct;
   rank?: number;
-  wow: boolean;
   saved: boolean;
   onSave: () => void;
 }) {
@@ -68,8 +56,8 @@ function RankedProduct({ product, rank, wow, saved, onSave }: {
           <Text style={styles.productName}>{product.name}</Text>
           <Text style={styles.muted}>{product.category}</Text>
           <View style={styles.priceRow}>
-            <Text style={styles.resultPrice}>{won(product.coupangPrice)}</Text>
-            <Text style={styles.priceTag}>쿠팡 일반가</Text>
+            <Text style={styles.resultPrice}>{won(lowestPrice(product))}</Text>
+            <Text style={styles.priceTag}>샘플 최저가</Text>
           </View>
         </View>
         <Pressable accessibilityRole="button" accessibilityLabel={saved ? '찜 해제' : '상품 찜하기'} onPress={onSave} style={styles.heartButton}>
@@ -80,15 +68,14 @@ function RankedProduct({ product, rank, wow, saved, onSave }: {
         <View style={styles.offer}>
           <MarketMark market="네이버 스토어" />
           <Text style={styles.offerPrice}>네이버 스토어</Text>
-          <Text style={styles.offerPrice}>{product.naverPrice === undefined ? '가격 정보 없음' : won(product.naverPrice)}</Text>
+          <Text style={styles.offerPrice}>{won(product.naverPrice)}</Text>
+        </View>
+        <View style={styles.offer}>
+          <MarketMark market="G마켓" />
+          <Text style={styles.offerPrice}>G마켓</Text>
+          <Text style={styles.offerPrice}>{won(product.gmarketPrice)}</Text>
         </View>
       </View>
-      {wow && product.wowPrice !== undefined && (
-        <View style={styles.wowPrice}>
-          <Text style={styles.red}>쿠팡 와우 회원가</Text>
-          <Text style={styles.offerPrice}>{won(product.wowPrice)}</Text>
-        </View>
-      )}
     </View>
   );
 }
@@ -97,11 +84,10 @@ export default function App() {
   const [screen, setScreen] = useState<Screen>('홈');
   const [input, setInput] = useState('');
   const [keyword, setKeyword] = useState('');
-  const [wow, setWow] = useState(false);
   const [saved, setSaved] = useState<string[]>([]);
   const featured = sampleProducts.slice(0, 3);
   const matches = keyword ? searchSampleProducts(keyword) : sampleProducts;
-  const ranked = [...matches].sort((a, b) => a.coupangPrice - b.coupangPrice).slice(0, 10);
+  const ranked = [...matches].sort((a, b) => lowestPrice(a) - lowestPrice(b)).slice(0, 10);
 
   function openRanking(query = '') {
     setInput(query);
@@ -128,14 +114,6 @@ export default function App() {
           <Text style={styles.searchButtonLabel}>검색</Text>
         </Pressable>
       </View>
-    );
-  }
-
-  function renderWow() {
-    return (
-      <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: wow }} onPress={() => setWow((value) => !value)} style={[styles.wowToggle, wow && styles.activeChip]}>
-        <Text style={wow ? styles.activeLabel : styles.chipLabel}>{wow ? '☑' : '☐'} 쿠팡 와우 회원</Text>
-      </Pressable>
     );
   }
 
@@ -170,12 +148,12 @@ export default function App() {
               </View>
               <Pressable accessibilityRole="button" onPress={() => openRanking()} style={styles.banner}>
                 <View style={styles.bannerCopy}>
-                  <Text style={styles.bannerTitle}>쿠팡 상품 기준{'\n'}네이버 가격 비교</Text>
+                  <Text style={styles.bannerTitle}>네이버 · G마켓{'\n'}상품 가격 비교</Text>
                   <Text style={styles.muted}>동일 상품의 스토어 가격 비교 · 샘플</Text>
                 </View>
                 <View style={styles.marketStack}>
                   {markets.map((name, index) => (
-                    <View key={name} style={[styles.bannerTile, { transform: [{ rotate: ['-12deg', '12deg', '-8deg'][index] }] }]}>
+                    <View key={name} style={[styles.bannerTile, { transform: [{ rotate: ['-12deg', '12deg'][index] }] }]}>
                       <MarketMark market={name} large />
                     </View>
                   ))}
@@ -183,7 +161,7 @@ export default function App() {
               </Pressable>
               <View style={styles.shortcutRow}>
                 {[
-                  { label: '쿠팡 상품', icon: icons.rank, action: () => openRanking() },
+                  { label: '가격 비교', icon: icons.rank, action: () => openRanking() },
                   { label: '상품 검색', icon: icons.search, action: () => setScreen('검색') },
                   { label: '찜한 상품', icon: icons.heart, action: () => setScreen('찜') },
                 ].map(({ label, icon, action }) => (
@@ -209,16 +187,15 @@ export default function App() {
           )}
           {screen === '랭킹' && (
             <>
-              <Text accessibilityRole="header" style={styles.screenTitle}>쿠팡 상품 비교</Text>
+              <Text accessibilityRole="header" style={styles.screenTitle}>네이버 · G마켓 가격 비교</Text>
               {renderSearch()}
               <View style={styles.controls}>
-                <Text style={styles.muted}>샘플 데이터 · 쿠팡 일반가 낮은 순</Text>
-                {renderWow()}
+                <Text style={styles.muted}>샘플 최저가 낮은 순</Text>
               </View>
               {keyword.length > 0 && <Text style={styles.sectionTitle}>‘{keyword}’ 검색 결과</Text>}
               {ranked.length === 0 && <Text style={styles.empty}>검색에 맞는 샘플 상품이 없어요.</Text>}
               {ranked.map((product, index) => (
-                <RankedProduct key={product.id} product={product} rank={index + 1} wow={wow} saved={saved.includes(product.id)} onSave={() => toggleSaved(product.id)} />
+                <RankedProduct key={product.id} product={product} rank={index + 1} saved={saved.includes(product.id)} onSave={() => toggleSaved(product.id)} />
               ))}
             </>
           )}
@@ -239,15 +216,14 @@ export default function App() {
               <Text style={styles.muted}>샘플 데이터</Text>
               {saved.length === 0 && <Text style={styles.empty}>상품의 하트를 누르면 여기에 모아볼 수 있어요.</Text>}
               {sampleProducts.filter(({ id }) => saved.includes(id)).map((product) => (
-                <RankedProduct key={product.id} product={product} wow={wow} saved onSave={() => toggleSaved(product.id)} />
+                <RankedProduct key={product.id} product={product} saved onSave={() => toggleSaved(product.id)} />
               ))}
             </>
           )}
           {screen === '마이' && (
             <>
               <Text accessibilityRole="header" style={styles.screenTitle}>마이</Text>
-              {renderWow()}
-              <Text style={styles.muted}>체크하면 일반가와 샘플 와우 회원가를 함께 볼 수 있어요.</Text>
+              <Text style={styles.muted}>찜한 상품 {saved.length}개 · 네이버와 G마켓의 샘플 가격을 비교해요.</Text>
             </>
           )}
         </ScrollView>
@@ -302,8 +278,6 @@ const styles = StyleSheet.create({
   bannerTile: { ...shadow, backgroundColor: paper, borderRadius: 12, margin: 2, padding: 3 },
   mark: { backgroundColor: paper, borderRadius: 5, height: 22, width: 22 },
   largeMark: { borderRadius: 9, height: 43, width: 43 },
-  coupangTile: { backgroundColor: '#ffffff', justifyContent: 'center', overflow: 'hidden' },
-  coupangCrop: { overflow: 'hidden', width: '100%' },
   shortcutRow: { flexDirection: 'row', gap: 6 },
   shortcut: { ...shadow, alignItems: 'center', backgroundColor: paper, borderColor: line, borderRadius: 13, borderWidth: 1, flex: 1, gap: 3, justifyContent: 'center', minHeight: 65, padding: 3 },
   shortcutIcon: { tintColor: red, height: 25, width: 25 },
@@ -315,7 +289,6 @@ const styles = StyleSheet.create({
   featureImage: { height: 70, resizeMode: 'contain', width: '100%' },
   screenTitle: { color: ink, fontSize: 29, fontWeight: '900', letterSpacing: -1 },
   controls: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 7, justifyContent: 'space-between' },
-  wowToggle: { alignSelf: 'flex-start', backgroundColor: paper, borderColor: line, borderRadius: 18, borderWidth: 1, justifyContent: 'center', minHeight: 38, paddingHorizontal: 10 },
   result: { borderColor: line, borderTopWidth: 1, gap: 9, paddingTop: 11 },
   resultRow: { alignItems: 'flex-start', flexDirection: 'row', gap: 8 },
   rank: { color: ink, fontSize: 25, fontWeight: '900', minWidth: 32, paddingTop: 5 },
@@ -332,7 +305,6 @@ const styles = StyleSheet.create({
   offers: { flexDirection: 'row', flexWrap: 'wrap', gap: 5 },
   offer: { alignItems: 'center', backgroundColor: '#f5efea', borderRadius: 9, flexDirection: 'row', gap: 4, padding: 4 },
   offerPrice: { color: ink, fontSize: 12, fontWeight: '800' },
-  wowPrice: { alignItems: 'center', alignSelf: 'flex-start', backgroundColor: '#fae7e2', borderRadius: 9, flexDirection: 'row', gap: 7, paddingHorizontal: 8, paddingVertical: 5 },
   empty: { color: muted, paddingVertical: 21, textAlign: 'center' },
   navigation: { backgroundColor: bg, borderColor: line, borderTopWidth: 1, flexDirection: 'row', paddingHorizontal: 13, paddingVertical: 6 },
   navItem: { alignItems: 'center', flex: 1, justifyContent: 'center', minHeight: 48 },

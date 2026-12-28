@@ -1,0 +1,23 @@
+// Coupang Partners category ids for /products/bestcategories/{categoryId}.
+export const CATEGORIES = [
+  { id: 1010, name: '뷰티' },
+  { id: 1016, name: '가전디지털' },
+  { id: 1014, name: '생활용품' },
+  { id: 1012, name: '식품' },
+  { id: 1013, name: '주방용품' },
+  { id: 1015, name: '홈인테리어' },
+  { id: 1001, name: '여성패션' },
+  { id: 1002, name: '남성패션' },
+  { id: 1017, name: '스포츠/레저' },
+  { id: 1024, name: '헬스/건강식품' },
+  { id: 1011, name: '출산/유아동' },
+  { id: 1020, name: '완구/취미' },
+  { id: 1021, name: '문구/오피스' },
+  { id: 1029, name: '반려동물용품' },
+] as const;
+
+export type Category = (typeof CATEGORIES)[number];
+
+/** Search results name categories slightly differently (e.g. 가구/홈인테리어). */
+export const categoryByName = (name: string | null) =>
+  name ? CATEGORIES.find(c => name === c.name || name.endsWith(`/${c.name}`)) : undefined;

@@ -1,22 +1,30 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import Link from 'next/link';
-import { ShoppingSession } from './components/session';
-import { Navigation } from './components/navigation';
+import { RegisterServiceWorker } from './register-sw';
 import './globals.css';
 
 export const metadata: Metadata = {
   title: 'peekabuy! · 피카바이',
-  description: '사기 전에, 살짝! 결제 전에, 까꿍! 나의 개인 쇼핑 MD 피카바이',
+  description: '살 물건을 입력하면 쿠팡과 네이버 쇼핑의 인기 제품을 알려줘요.',
   robots: { index: false, follow: false },
+  appleWebApp: { capable: true, title: '피카바이', statusBarStyle: 'default' },
 };
 
+export const viewport: Viewport = { themeColor: '#f7f6ef' };
+
 export default function RootLayout({ children }: { children: ReactNode }) {
-  return <html lang="ko"><body>
-    <ShoppingSession>
-      <header className="masthead"><Link href="/" className="wordmark" aria-label="피카바이 홈">peekabuy<span>!</span></Link><span className="sample-tag">샘플 데이터</span></header>
-      <main className="main">{children}</main>
-      <Navigation />
-    </ShoppingSession>
-  </body></html>;
+  return (
+    <html lang="ko">
+      <body>
+        <header className="masthead">
+          <Link href="/" className="wordmark" aria-label="피카바이 홈">
+            peekabuy<span>!</span>
+          </Link>
+        </header>
+        <main className="main">{children}</main>
+        <RegisterServiceWorker />
+      </body>
+    </html>
+  );
 }
