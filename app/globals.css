@@ -4,13 +4,17 @@
   position: fixed;
   inset: 0;
   z-index: 100;
-  background: #fb5561;
-  animation: dismiss-launch .22s ease-out 1s forwards;
+  overflow: hidden;
+  background: #fc647e;
+  /* The rabbit's ears finish their first perk at 1.4s. */
+  animation: dismiss-launch .22s ease-out 1.4s forwards;
 }
-/* Fills the screen; the position keeps both the logo and the rabbit inside the crop on phones. */
-.launch-screen img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 80%; }
-/* Wide screens can only show part of the tall image, so show the logo. */
-@media (min-aspect-ratio: 2/3) { .launch-screen img { object-position: 50% 25%; } }
+/* Fills the screen; the position keeps the rabbit and the name inside the crop on phones. */
+.launch-screen img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 65%; }
+/* Wide screens can only show part of the tall image, so centre the rabbit and the name on its plain background. */
+@media (min-aspect-ratio: 2/3) {
+  .launch-screen img { position: absolute; left: 50%; top: -6vh; width: auto; max-width: none; height: 170vh; transform: translateX(-50%); }
+}
 @keyframes dismiss-launch { to { opacity: 0; visibility: hidden; } }
 @media (prefers-reduced-motion: reduce) {
   .launch-screen { animation-duration: 1ms; }
@@ -58,7 +62,7 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
 .ask button:disabled, .follow-up button:disabled { opacity: .5; cursor: default; }
 .examples { margin: min(9.5vw, 3rem) 2% 0; }
 .examples h2 { text-align: left; }
-.example-links { display: grid; grid-template-columns: repeat(4, max-content); gap: min(2.5vw, .9rem); padding-top: min(2.5vw, .9rem); }
+.example-links { display: flex; flex-wrap: wrap; gap: min(2.5vw, .9rem); padding-top: min(2.5vw, .9rem); }
 .examples h2, .categories .market-title { grid-column: 1 / -1; font-size: clamp(1rem, 4.55vw, 1.35rem); font-weight: 800; letter-spacing: -.045em; margin-bottom: .35em; }
 .examples a { text-align: center; padding: .62em min(4vw, 1.5rem); background: #f5f5f5; border-radius: 99px; font-size: clamp(.75rem, 3.4vw, 1rem); font-weight: 650; letter-spacing: -.035em; }
 .guide { background: #fff3f1; border-radius: 1rem; margin: min(4.5vw, 1.5rem) 1% 2rem; letter-spacing: -.035em; }
@@ -132,6 +136,13 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
 .market-title { font-size: 1.05rem; font-weight: 850; margin-bottom: .7rem; }
 .market-note { color: var(--muted); font-size: .88rem; }
 .top-products li { display: grid; grid-template-columns: 1.2rem clamp(4rem, 18vw, 5.5rem) 1fr; gap: .75rem; align-items: center; padding-block: .85rem; }
+.groups { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: 1rem; }
+.groups button { min-height: 2.2rem; padding-inline: .8rem; border-radius: 99px; background: white; font-size: .8rem; font-weight: 700; letter-spacing: -.03em; }
+.groups button[aria-pressed='true'] { background: #ffe9e6; color: #c9372c; }
+.groups span { opacity: .6; font-weight: 600; font-variant-numeric: tabular-nums; }
+.best-note { margin-bottom: .9rem; }
+.more { width: 100%; min-height: 2.9rem; margin-top: .6rem; border-radius: .85rem; background: white; color: #9e2a22; font-size: .9rem; font-weight: 800; }
+.top-products.unranked li { grid-template-columns: clamp(4rem, 18vw, 5.5rem) 1fr; }
 .top-products li:first-child { padding-top: 0; }
 .top-products li + li { border-top: 1px solid var(--line); }
 .top-products b { color: #bc4133; text-align: center; font-weight: 900; }
@@ -152,13 +163,13 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
 
 /* Recommendation */
 .recommend { background: var(--accent-soft); }
-.recommend-ranks span { background: white; }
 .recommend .market-title { font-size: 1.15rem; letter-spacing: -.04em; }
 .recommend-body { display: grid; grid-template-columns: min(30%, 8rem) 1fr; gap: 1rem; align-items: center; }
 .recommend-body img { width: 100%; aspect-ratio: 1; object-fit: contain; border-radius: .7rem; background: var(--background); }
 .recommend-body h3 { font-weight: 800; letter-spacing: -.03em; line-height: 1.4; margin-block: .4rem .2rem; overflow-wrap: anywhere; }
-.recommend-ranks { display: flex; flex-wrap: wrap; gap: .3rem; }
-.recommend-ranks span { padding: .15rem .55rem; border-radius: 99px; font-size: .74rem; font-weight: 800; }
+.places { display: flex; flex-wrap: wrap; gap: .3rem; margin-bottom: .25rem; }
+.places span { padding: .15rem .5rem; border-radius: .7rem; background: white; font-size: .7rem; font-weight: 800; letter-spacing: -.045em; word-break: keep-all; }
+.places .best { color: #c9372c; background: #ffe9e6; }
 .recommend .buy { display: grid; color: white; background: #c64536; min-height: 2.9rem; margin-top: .9rem; font-size: .95rem; }
 .rising-claim { margin-bottom: .8rem; font-weight: 750; letter-spacing: -.03em; }
 .rising-claim strong { font-weight: 900; background: var(--accent); padding-inline: .2rem; border-radius: .3rem; }

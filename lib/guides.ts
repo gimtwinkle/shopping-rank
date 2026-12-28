@@ -64,7 +64,7 @@ export const GUIDES: Guide[] = [
   },
   {
     item: "강아지사료",
-    noun: /강아지\s?사료|반려견\s?사료/i,
+    noun: /(강아지|반려견).*사료/i,
     naver: "50000008",
     brands: "로얄캐닌 힐스 오리젠 내추럴발란스 하림펫푸드",
     types: [
@@ -119,7 +119,7 @@ export const GUIDES: Guide[] = [
   },
   {
     item: "고양이사료",
-    noun: /고양이\s?사료|반려묘\s?사료/i,
+    noun: /(고양이|반려묘).*사료/i,
     naver: "50000008",
     brands: "로얄캐닌 힐스 오리젠 아카나 퓨리나",
     types: [

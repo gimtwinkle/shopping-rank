@@ -8,5 +8,7 @@
   "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "peekabuy" }],
   "workers_dev": true,
   "preview_urls": false,
+  // Every search asks Naver and Coupang several times, and both answer from Korea.
+  "placement": { "region": "aws:ap-northeast-2" },
   "observability": { "enabled": true }
 }

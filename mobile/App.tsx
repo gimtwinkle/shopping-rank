@@ -1,4 +1,5 @@
 ﻿import { StatusBar } from 'expo-status-bar';
+import LottieView from 'lottie-react-native';
 import { useEffect, useState } from 'react';
 import { Image, Keyboard, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { markets, sampleProducts, searchSampleProducts, type SampleProduct } from './sample-products';
@@ -86,7 +87,7 @@ export default function App() {
   // The measured view is exact where the window size leaves out system bars.
   const [launchSize, setLaunchSize] = useState<{ width: number; height: number } | null>(null);
   useEffect(() => {
-    const timer = setTimeout(() => setLaunching(false), 1200);
+    const timer = setTimeout(() => setLaunching(false), 1500);
     return () => clearTimeout(timer);
   }, []);
   const [screen, setScreen] = useState<Screen>('홈');
@@ -126,23 +127,24 @@ export default function App() {
   }
 
   if (launching) {
-    // Fill the screen and crop the overflow, keeping the logo and the rabbit in view.
+    // Fill the screen and crop the overflow, keeping the rabbit and the name in view.
     const { width, height } = launchSize ?? window;
     const scale = Math.max(width / 852, height / 1846);
     const image = { width: 852 * scale, height: 1846 * scale };
     return (
-      <View style={styles.launch} onLayout={({ nativeEvent }) => setLaunchSize(nativeEvent.layout)}>
+      <View accessible accessibilityLabel="피카바이" style={styles.launch} onLayout={({ nativeEvent }) => setLaunchSize(nativeEvent.layout)}>
         <StatusBar style="light" />
-        <Image
-          source={require('./assets/splash-icon.png')}
-          accessibilityLabel="피카바이"
+        <LottieView
+          source={require('./assets/splash.json')}
+          autoPlay
+          loop
           style={{
             ...image,
             position: 'absolute',
             left: (width - image.width) / 2,
-            top: (height - image.height) * (width / height < 2 / 3 ? 0.8 : 0.25),
+            top: (height - image.height) * (width / height < 2 / 3 ? 0.65 : 0.27),
           }}
-          onError={() => setLaunching(false)}
+          onAnimationFailure={() => setLaunching(false)}
         />
       </View>
     );
@@ -284,7 +286,7 @@ const paper = '#FFFFFF';
 const shadow = { boxShadow: '0 2px 6px #4c272115' };
 
 const styles = StyleSheet.create({
-  launch: { flex: 1, backgroundColor: '#FB5561', overflow: 'hidden' },
+  launch: { flex: 1, backgroundColor: '#FC647E', overflow: 'hidden' },
   safe: { backgroundColor: '#FFFFFF', flex: 1 },
   shell: { alignSelf: 'center', backgroundColor: bg, flex: 1, maxWidth: 520, width: '100%' },
   header: { alignItems: 'center', flexDirection: 'row', gap: 11, paddingHorizontal: 22, paddingVertical: 14 },
@@ -301,8 +303,8 @@ const styles = StyleSheet.create({
   sampleNote: { color: ink, fontSize: 13, lineHeight: 21, letterSpacing: -.5 },
   peek: { position: 'absolute', right: 4, bottom: -16, width: 86, height: 44, overflow: 'hidden' },
   bunny: { width: 86, height: 86, marginTop: -14 },
-  keywords: { flexDirection: 'row', flexWrap: 'wrap', gap: '3%', rowGap: 10 },
-  keyword: { backgroundColor: '#F6F5F3', borderRadius: 22, width: '22%', alignItems: 'center', justifyContent: 'center', minHeight: 38 },
+  keywords: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  keyword: { backgroundColor: '#F6F5F3', borderRadius: 22, alignItems: 'center', justifyContent: 'center', minHeight: 38, paddingHorizontal: 14 },
   guideIcon: { width: '21%', aspectRatio: 1, borderRadius: 14 },
   searchBar: { ...shadow, alignItems: 'center', backgroundColor: paper, borderColor: red, borderRadius: 28, borderWidth: 1.5, flexDirection: 'row', gap: 7, minHeight: 51, paddingHorizontal: 12 },
   searchIcon: { tintColor: red, height: 24, width: 24 },

@@ -48,7 +48,8 @@ async function search(query: string, maxCalls?: number): Promise<Found> {
 export const coupangTop = (query: string) => cached(`search:${query}`, () => search(query));
 /** Same results as coupangTop, for category pages: gives way to searches when calls run low. */
 export const coupangItem = (query: string) => cached(`search:${query}`, () => search(query, CATEGORY_CALLS_PER_MINUTE));
-export const coupangBest = (categoryId: number) => cached(`best:${categoryId}`, () => only(bestCoupang(categoryId)));
+export const coupangBest = (categoryId: number, maxCalls?: number) =>
+  cached(`best:${categoryId}`, () => only(bestCoupang(categoryId, 100, maxCalls)));
 
 /** Options of one product share an id; keep the highest-placed one. */
 export function uniqueProducts(products: CoupangProduct[], limit: number) {

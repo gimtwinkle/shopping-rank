@@ -18,7 +18,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="ko">
       <body>
         <div className="launch-screen" aria-hidden="true">
-          <img src="/splash.webp" alt="" fetchPriority="high" width="852" height="1846" />
+          <img src="/splash.svg" alt="" fetchPriority="high" width="852" height="1846" />
         </div>
         <header className="masthead">
           <Link href="/" className="wordmark" aria-label="피카바이 홈">

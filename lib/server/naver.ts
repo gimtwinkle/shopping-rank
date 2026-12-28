@@ -4,7 +4,7 @@ import { beautyBrands } from '@/lib/beauty-brands';
 import { fitsChoice, itemFor } from '@/lib/guides';
 import type { Unlisted } from '@/lib/unlisted';
 import { isDescription, isKnownBrand, itemBrands } from '@/lib/item-brands';
-import { NAVER_ITEMS } from '@/lib/naver-items';
+import { itemWords, NAVER_ITEMS } from '@/lib/naver-items';
 import { looksOutdated } from '@/lib/outdated';
 import type { CoupangProduct } from './coupang';
 import { coupangItem } from './popular';
@@ -37,6 +37,8 @@ export type NaverPopular =
       basis?: { item: string; type: string };
       /** Set when brands were ranked by clicks on their name alone. */
       byName?: boolean;
+      /** Naver's own name for the shopping category the clicks were counted in. */
+      category: string;
       from: string;
       to: string;
     }
@@ -94,8 +96,43 @@ const wait = (ms: number) => new Promise<undefined>(resolve => setTimeout(resolv
 // Most answers take under half a second. One that doesn't is usually quicker to ask for again.
 const SLOW = 1_200;
 
+// Cloudflare keeps no fetch cache for us, so remember answers in this process. Clicks change once a day.
+const CLICKS_TTL = 60 * 60_000;
+const MAX_REMEMBERED = 2_000;
+const remembered = new Map<string, { at: number; clicks: Clicks[] }>();
+
 /** Seven-day clicks relative to the busiest keyword-day in this request. null when Naver errors. */
 async function fetchClicks(category: string, keywords: string[], headers: HeadersInit): Promise<Clicks[] | null> {
+  const key = [category, ...keywords].join('|');
+  const hit = remembered.get(key);
+  if (hit && Date.now() - hit.at < CLICKS_TTL) return hit.clicks;
+  const clicks = await askClicks(category, keywords, headers);
+  if (clicks) {
+    remembered.delete(key);
+    if (remembered.size >= MAX_REMEMBERED) remembered.delete(remembered.keys().next().value!);
+    remembered.set(key, { at: Date.now(), clicks });
+  }
+  return clicks;
+}
+
+// A Worker opens six connections at a time and queues the rest. Waiting in that queue would count
+// as a slow answer, so start only this many and leave one for asking again.
+const AT_ONCE = 5;
+
+async function inTurn<T, R>(items: T[], run: (item: T) => Promise<R>): Promise<R[]> {
+  const results: R[] = new Array(items.length);
+  let next = 0;
+  const worker = async () => {
+    while (next < items.length) {
+      const i = next++;
+      results[i] = await run(items[i]);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(AT_ONCE, items.length) }, worker));
+  return results;
+}
+
+async function askClicks(category: string, keywords: string[], headers: HeadersInit): Promise<Clicks[] | null> {
   const first = requestClicks(category, keywords, headers);
   const quick = await Promise.race([first, wait(SLOW)]);
   if (quick) return quick;
@@ -159,13 +196,17 @@ const ENOUGH_BRANDS = 10;
 const listedBrands = (category: string, query: string, products: CoupangProduct[]) =>
   category === BEAUTY ? beautyBrands(query) : itemBrands(query, products.map(product => product.category));
 
+const CATEGORY_NAMES: Record<string, string> = {
+  50000000: '패션의류', 50000001: '패션잡화', 50000002: '화장품/미용', 50000003: '디지털/가전', 50000004: '가구/인테리어',
+  50000005: '출산/육아', 50000006: '식품', 50000007: '스포츠/레저', 50000008: '생활/건강', 50000009: '여가/생활편의',
+};
 const ALL_CATEGORIES = Array.from({ length: 10 }, (_, i) => String(50000000 + i));
 
 /** The categories in which Naver has clicks for this word. */
 async function categoriesWith(word: string, categories: string[]) {
   const headers = naverHeaders();
   if (!headers) return [];
-  const clicks = await Promise.all(categories.map(category => fetchClicks(category, [word], headers)));
+  const clicks = await inTurn(categories, category => fetchClicks(category, [word], headers));
   return categories.filter((_, i) => (clicks[i]?.[0]?.clicks ?? 0) > 0);
 }
 
@@ -216,7 +257,7 @@ export type NaverItems = { status: 'ok'; keywords: string[]; from: string; to: s
 // Rankings change once a day, so share each day's result (and any request in flight).
 const itemRankings = new Map<string, Promise<NaverItems>>();
 
-/** The five most-clicked items of a category over seven days. */
+/** A category's items, most clicked over seven days first. */
 export function naverItems(categoryId: Category['id']): Promise<NaverItems> {
   const today = day(0);
   for (const key of itemRankings.keys()) if (!key.startsWith(today)) itemRankings.delete(key);
@@ -234,11 +275,11 @@ export function naverItems(categoryId: Category['id']): Promise<NaverItems> {
 async function rankItems(categoryId: Category['id']): Promise<NaverItems> {
   const headers = naverHeaders();
   if (!headers) return { status: 'unconfigured' };
-  const { naver: category, items } = NAVER_ITEMS[categoryId];
-  const keywords = items.split(' ');
+  const { naver: category } = NAVER_ITEMS[categoryId];
+  const keywords = itemWords(categoryId);
   const totals = await compareClicks(category, keywords, headers);
   if (!totals?.length) return { status: 'failed' };
-  return { status: 'ok', keywords: totals.slice(0, 5).map(item => item.keyword), from: day(9), to: day(3) };
+  return { status: 'ok', keywords: totals.map(item => item.keyword), from: day(9), to: day(3) };
 }
 
 /** Clicks for any number of keywords on one scale, most first. null when any request failed. */
@@ -251,7 +292,7 @@ async function compareClicks(category: string, keywords: string[], headers: Head
   const size = MAX_KEYWORDS - 1;
   const rest = keywords.slice(MAX_KEYWORDS);
   const chunks = Array.from({ length: Math.ceil(rest.length / size) }, (_, i) => rest.slice(i * size, (i + 1) * size));
-  const responses = await Promise.all(chunks.map(chunk => fetchClicks(category, [anchor.keyword, ...chunk], headers)));
+  const responses = await inTurn(chunks, chunk => fetchClicks(category, [anchor.keyword, ...chunk], headers));
   const totals = [...first];
   for (const response of responses) {
     const shared = response?.find(item => item.keyword === anchor.keyword)?.clicks;
@@ -411,7 +452,7 @@ async function rankClicks(
       )
       .sort((a, b) => b.growth - a.growth);
     return {
-      status: 'ok', items: all.slice(0, 5), all, rising,
+      status: 'ok', items: all.slice(0, 5), all, rising, category: CATEGORY_NAMES[category] ?? '',
       from: day(9), to: day(3),
     };
   }
