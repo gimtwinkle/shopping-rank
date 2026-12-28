@@ -132,6 +132,6 @@ export async function goldboxCoupang(): Promise<CoupangProduct[]> {
 }
 
 /** Best products of a whole category. The API cannot narrow this by keyword. */
-export async function bestCoupang(categoryId: number, limit = 20): Promise<CoupangProduct[]> {
-  return parseProducts(await request(`/bestcategories/${categoryId}`, { limit: String(limit) }));
+export async function bestCoupang(categoryId: number, limit = 100, maxCalls?: number): Promise<CoupangProduct[]> {
+  return parseProducts(await request(`/bestcategories/${categoryId}`, { limit: String(limit) }, maxCalls));
 }

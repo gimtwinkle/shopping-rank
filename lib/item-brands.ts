@@ -61,7 +61,7 @@ const BY_CATEGORY: [RegExp, Group][] = [
 ];
 
 // Keeps a search to about ten Naver requests.
-const MAX_BRANDS = 44;
+const MAX_BRANDS = 36;
 // Below this many of Coupang's ten products, a second category is a stray.
 const MIN_SECOND = 3;
 
@@ -73,7 +73,7 @@ export function itemBrands(query: string, categories: (string | null)[]) {
   const item = Object.keys(ITEMS).find(name => word.endsWith(name));
   if (item) return ITEMS[item].split(' ');
   const byWord = BY_WORD.find(([pattern]) => pattern.test(word))?.[1];
-  if (byWord) return GROUPS[byWord].split(' ');
+  if (byWord) return GROUPS[byWord].split(' ').slice(0, MAX_BRANDS);
 
   const counts = new Map<Group, number>();
   for (const category of categories) {
@@ -88,7 +88,7 @@ export function itemBrands(query: string, categories: (string | null)[]) {
 }
 
 const DESCRIPTION =
-  /^(남성|여성|남자|여자|남녀|공용|남녀공용|학생|유아|아동|키즈|주니어|성인|아기|강아지|고양이|애견|대용량|대형|중형|소형|특대형|미니|무선|유선|전동|자동|수동|원목|스텐|스테인리스|스텐레스|실리콘|가죽|천연|국산|국내산|정품|신상|고급|프리미엄|특가|무료|당일|KC인증|가성비|캠핑|버티컬|방수|겨울|여름|봄|가을|귀여운|예쁜|빅사이즈|오버핏|기모|클래식|모던|북유럽|수제|순면|유기농|무농약|햇|\d+(개|매|장|켤레|팩|세트|단|색|p)?)$/i;
+  /^(남성|여성|남자|여자|남녀|공용|남녀공용|학생|유아|아동|키즈|주니어|성인|아기|강아지|고양이|애견|대용량|대형|중형|소형|특대형|미니|무선|유선|전동|자동|수동|원목|크리스탈|유리|도자기|플라스틱|스텐|스테인리스|스텐레스|실리콘|가죽|천연|국산|국내산|정품|신상|고급|프리미엄|특가|무료|당일|KC인증|가성비|캠핑|버티컬|방수|겨울|여름|봄|가을|귀여운|예쁜|빅사이즈|오버핏|기모|클래식|모던|북유럽|수제|순면|유기농|무농약|햇|\d+(개|매|장|켤레|팩|세트|단|색|p)?)$/i;
 
 /** Whether the first word of a product's name describes it, as in "남성 백팩" or "휴대용 의자". */
 export const isDescription = (word: string) =>
