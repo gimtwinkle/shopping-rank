@@ -1,0 +1,13 @@
+.results { display: grid; gap: .85rem; overflow-wrap: anywhere; font-size: .9rem; }
+.results h2 { font-size: 1.1rem; }
+.results small, .results strong { display: block; }
+.results small, .seller p { color: var(--muted); font-size: .8rem; margin-top: .3rem; }
+.trend { margin-top: -.65rem; padding-inline: .45rem; font-weight: 650; }
+.trend small { font-weight: 400; }
+.seller { padding-top: 1.15rem; border-top: 1px solid var(--line); }
+.seller .visit { margin-top: .85rem; }
+.seller li a { display: flex; align-items: center; gap: .85rem; padding: .9rem 0; border-bottom: 1px solid var(--line); }
+.seller img { border-radius: .6rem; object-fit: contain; }
+.visit, .demo { display: block; padding: .85rem; text-align: center; border-radius: .85rem; font-weight: 650; }
+.visit { background: #edf7f0; color: #145338; }
+.demo { color: #934314; background: #fff4e8; }

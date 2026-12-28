@@ -1,0 +1,112 @@
+import 'server-only';
+import { createHmac } from 'node:crypto';
+
+// Coupang Partners product search. Returned URLs are affiliate links.
+const PRODUCTS_PATH = '/v2/providers/affiliate_open_api/apis/openapi/v1/products';
+
+export type CoupangProduct = {
+  id: string;
+  name: string;
+  price: number | null;
+  imageUrl: string | null;
+  url: string | null;
+  rocket: boolean;
+  /** Position in the search results or category best list (1 = top). Not a sales rank. */
+  rank: number | null;
+  category: string | null;
+};
+
+export class CoupangError extends Error {}
+
+export function coupangEnabled() {
+  return !!(process.env.COUPANG_ACCESS_KEY?.trim() && process.env.COUPANG_SECRET_KEY?.trim());
+}
+
+const isRecord = (v: unknown): v is Record<string, unknown> => v !== null && typeof v === 'object' && !Array.isArray(v);
+const text = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : null);
+
+function httpsUrl(value: unknown) {
+  if (typeof value !== 'string') return null;
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' && !url.username && !url.password ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
+// Coupang allows 50 searches a minute. Per process, so a safety net rather than a guarantee.
+const MAX_CALLS_PER_MINUTE = 45;
+let calls: number[] = [];
+
+async function request(path: string, params: Record<string, string>): Promise<unknown> {
+  const accessKey = process.env.COUPANG_ACCESS_KEY?.trim();
+  const secretKey = process.env.COUPANG_SECRET_KEY?.trim();
+  if (!accessKey || !secretKey) throw new CoupangError('쿠팡 파트너스 API 키가 없어요.');
+
+  const now = Date.now();
+  calls = calls.filter(time => time > now - 60_000);
+  if (calls.length >= MAX_CALLS_PER_MINUTE) throw new CoupangError('지금 찾는 사람이 많아요. 잠시 후 다시 해 주세요.');
+  calls.push(now);
+
+  const url = new URL(PRODUCTS_PATH + path, 'https://api-gateway.coupang.com');
+  for (const [name, value] of Object.entries(params)) url.searchParams.set(name, value);
+  const timestamp = new Date().toISOString().slice(2, 19).replace(/[-:]/g, '') + 'Z';
+  const signature = createHmac('sha256', secretKey)
+    .update(`${timestamp}GET${url.pathname}${url.search.slice(1)}`)
+    .digest('hex');
+
+  let response: Response;
+  try {
+    response = await fetch(url, {
+      headers: { Authorization: `CEA algorithm=HmacSHA256, access-key=${accessKey}, signed-date=${timestamp}, signature=${signature}` },
+      cache: 'no-store',
+      redirect: 'manual', // Workers don't support 'error'; a redirect still fails the ok check.
+      signal: AbortSignal.timeout(10_000),
+    });
+  } catch {
+    throw new CoupangError('쿠팡 API에 연결할 수 없어요.');
+  }
+  if (response.status === 401 || response.status === 403) throw new CoupangError(`쿠팡 API 인증 실패 (HTTP ${response.status})`);
+  if (response.status === 429) throw new CoupangError('쿠팡 API 호출 한도에 도달했어요.');
+  if (!response.ok) throw new CoupangError(`쿠팡 API 오류 (HTTP ${response.status})`);
+
+  const payload: unknown = await response.json().catch(() => null);
+  if (!isRecord(payload) || payload.rCode !== '0') throw new CoupangError('쿠팡 API 응답 형식이 올바르지 않아요.');
+  return payload.data;
+}
+
+function parseProducts(rows: unknown): CoupangProduct[] {
+  if (!Array.isArray(rows)) throw new CoupangError('쿠팡 API 응답 형식이 올바르지 않아요.');
+  return rows.filter(isRecord).flatMap(row => {
+    const id =
+      typeof row.productId === 'number' && Number.isSafeInteger(row.productId) && row.productId > 0
+        ? String(row.productId)
+        : text(row.productId);
+    const name = text(row.productName);
+    if (!id || !name) return [];
+    const price = row.productPrice;
+    return [{
+      id,
+      name,
+      price: typeof price === 'number' && Number.isSafeInteger(price) && price >= 0 ? price : null,
+      imageUrl: httpsUrl(row.productImage),
+      url: httpsUrl(row.productUrl),
+      rocket: row.isRocket === true,
+      rank: typeof row.rank === 'number' && Number.isSafeInteger(row.rank) && row.rank > 0 ? row.rank : null,
+      category: text(row.categoryName),
+    }];
+  });
+}
+
+export async function searchCoupang(keyword: string, limit = 5): Promise<CoupangProduct[]> {
+  const query = keyword.trim().slice(0, 100);
+  if (!query) throw new CoupangError('검색어가 비어 있어요.');
+  const data = await request('/search', { keyword: query, limit: String(limit) });
+  return parseProducts(isRecord(data) ? data.productData : null);
+}
+
+/** Best products of a whole category. The API cannot narrow this by keyword. */
+export async function bestCoupang(categoryId: number, limit = 20): Promise<CoupangProduct[]> {
+  return parseProducts(await request(`/bestcategories/${categoryId}`, { limit: String(limit) }));
+}

@@ -1,38 +1,21 @@
 {
-    "compilerOptions":  {
-                            "target":  "ES2017",
-                            "lib":  [
-                                        "dom",
-                                        "dom.iterable",
-                                        "esnext"
-                                    ],
-                            "strict":  true,
-                            "noEmit":  true,
-                            "module":  "esnext",
-                            "moduleResolution":  "bundler",
-                            "jsx":  "react-jsx",
-                            "esModuleInterop":  true,
-                            "skipLibCheck":  true,
-                            "incremental":  true,
-                            "plugins":  [
-                                            {
-                                                "name":  "next"
-                                            }
-                                        ],
-                            "allowJs":  true,
-                            "resolveJsonModule":  true,
-                            "isolatedModules":  true
-                        },
-    "include":  [
-                    "next-env.d.ts",
-                    "**/*.ts",
-                    "**/*.mts",
-                    "**/*.tsx",
-                    ".next/types/**/*.ts",
-                    ".next/dev/types/**/*.ts"
-                ],
-    "exclude":  [
-                    "node_modules",
-                    "mobile"
-                ]
+  "compilerOptions": {
+    "target": "ES2017",
+    "lib": ["dom", "dom.iterable", "esnext"],
+    "strict": true,
+    "noEmit": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "incremental": true,
+    "plugins": [{ "name": "next" }],
+    "allowJs": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "paths": { "@/*": ["./*"] }
+  },
+  "include": ["next-env.d.ts", "**/*.ts", "**/*.mts", "**/*.tsx", ".next/types/**/*.ts", ".next/dev/types/**/*.ts"],
+  "exclude": ["node_modules", "mobile", "_legacy"]
 }

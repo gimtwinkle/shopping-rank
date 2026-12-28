@@ -16,14 +16,12 @@ const daily: Variant = { brand: '로우데이', model: 'daily-moisture', shade: 
 const dailyDuo: Variant = { ...daily, units: 2 };
 
 export const sampleOffers: Offer[] = [
-  {
-    id: 'c-rose', store: '쿠팡', variant: rose, price: 7900, shipping: 3000, memberPrice: 6900,
-    cardDiscount: { card: '샘플 제휴카드 A', amount: 2000, minimumSubtotal: 6000, stacksWithMembership: true },
-  },
+  { id: 'g-rose', store: 'G마켓', variant: rose, price: 9200, shipping: 0 },
+  { id: 'g-daily', store: 'G마켓', variant: daily, price: 7600, shipping: 2500 },
+  { id: 'g-daily-duo', store: 'G마켓', variant: dailyDuo, price: 14500, shipping: 0 },
   { id: 'n-rose', store: '네이버 스토어', variant: rose, price: 8400, shipping: 0 },
-  { id: 'c-daily', store: '쿠팡', variant: daily, price: 8900, shipping: 0 },
-  { id: 'n-daily', store: '네이버 스토어', variant: daily, price: 7800, shipping: null },
-  { id: 'c-daily-duo', store: '쿠팡', variant: dailyDuo, price: 13900, shipping: 0 },
+  { id: 'n-daily', store: '네이버 스토어', variant: daily, price: 7800, shipping: 1500 },
+  { id: 'n-daily-duo', store: '네이버 스토어', variant: dailyDuo, price: 14900, shipping: 0 },
   { id: 'n-daily-unspecified', store: '네이버 스토어', variant: { ...daily, units: undefined }, price: 6500, shipping: 0 },
 ];
 

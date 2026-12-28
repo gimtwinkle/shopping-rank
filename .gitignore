@@ -8,3 +8,6 @@ next-env.d.ts
 *.tsbuildinfo
 .npm-cache/
 /.git-metadata-backup/
+.open-next/
+.wrangler/
+.dev.vars*

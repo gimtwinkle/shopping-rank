@@ -12,27 +12,20 @@ export type Offer = {
   variant: Partial<Variant>;
   price: number | null;
   shipping: number | null;
-  memberPrice?: number;
   cardDiscount?: {
     card: string;
     amount: number;
     minimumSubtotal: number;
-    stacksWithMembership: boolean;
   };
 };
 
-export function estimatePrice(offer: Offer, { wow, cards }: { wow: boolean; cards: readonly string[] }) {
-  const { price, shipping, memberPrice, cardDiscount } = offer;
-  const membershipDiscount = wow && offer.store === '쿠팡' && price !== null && memberPrice !== undefined
-    ? Math.max(0, price - memberPrice)
-    : 0;
-  const subtotal = price === null ? null : price - membershipDiscount;
+export function estimatePrice(offer: Offer, { cards }: { cards: readonly string[] }) {
+  const { price: subtotal, shipping, cardDiscount } = offer;
   const cardSavings = cardDiscount && cards.includes(cardDiscount.card) && subtotal !== null
-    && subtotal >= cardDiscount.minimumSubtotal && (membershipDiscount === 0 || cardDiscount.stacksWithMembership)
+    && subtotal >= cardDiscount.minimumSubtotal
     ? Math.min(cardDiscount.amount, subtotal)
     : 0;
   return {
-    membershipDiscount,
     cardSavings,
     total: subtotal === null || shipping === null ? null : subtotal - cardSavings + shipping,
   };

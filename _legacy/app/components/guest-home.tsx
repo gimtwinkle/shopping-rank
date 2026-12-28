@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { HomeWatchlist } from './home-watchlist';
+import { Peek } from './peek';
 import { useShoppingSession } from './session';
 
 export const welcomeKey = 'peekabuy-started-v1';
@@ -10,6 +11,7 @@ export const welcomeKey = 'peekabuy-started-v1';
 export function GuestHome() {
   const { openLogin } = useShoppingSession();
   const [started, setStarted] = useState(false);
+  const [showPeek, setShowPeek] = useState(false);
   const focusOnStart = useRef(false);
   const search = useRef<HTMLInputElement>(null);
 
@@ -27,6 +29,7 @@ export function GuestHome() {
   function start() {
     try { localStorage.setItem(welcomeKey, 'yes'); } catch { /* Continue in memory. */ }
     focusOnStart.current = true;
+    setShowPeek(true);
     setStarted(true);
   }
 
@@ -41,6 +44,7 @@ export function GuestHome() {
   </section>;
 
   return <div className="peek-home guest-search-home">
+    {showPeek && <Peek />}
     <section className="peek-intro">
       <h1>오늘은<br />무엇을 살까요?</h1>
       <form action="/search" className="peek-search">
