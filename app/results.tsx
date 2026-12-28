@@ -1,64 +1,198 @@
-import { Suspense } from 'react';
+import { Suspense, type ReactNode } from 'react';
 import Link from 'next/link';
 import { categoryByName, type Category } from '@/lib/categories';
+import { fitsChoice, guideFor, itemFor, type Guide } from '@/lib/guides';
+import { NAVER_ITEMS } from '@/lib/naver-items';
+import { looksOutdated } from '@/lib/outdated';
+import { unlistedFor, type Unlisted } from '@/lib/unlisted';
 import type { CoupangProduct } from '@/lib/server/coupang';
-import { naverPopular, naverShoppingUrl, type NaverPopular as Popular } from '@/lib/server/naver';
-import { coupangBest, coupangTop, uniqueProducts } from '@/lib/server/popular';
+import { naverBrands, naverItems, naverPopular, type NaverPopular as Popular } from '@/lib/server/naver';
+import { coupangBest, coupangDeals, coupangItem, coupangTop, uniqueProducts } from '@/lib/server/popular';
 
 const won = (n: number) => `${n.toLocaleString('ko-KR')}원`;
 
-export async function Results({ query }: { query: string }) {
-  const { products, error } = await coupangTop(query);
-  const top = uniqueProducts(products, 5);
-  // Started once, awaited by both the recommendation and the Naver list.
-  const popular = naverPopular(query, products);
-  const category = products.map(p => categoryByName(p.category)).find(Boolean);
+const DISCLOSURE = '이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.';
 
+const coupangSearchUrl = (query: string) => `https://www.coupang.com/np/search?q=${encodeURIComponent(query)}`;
+
+/** For goods Coupang sells but won't list to partners: links to its own results instead of products. */
+function UnlistedResults({ query, unlisted, moreUrl }: { query: string; unlisted: Unlisted; moreUrl: string | null }) {
+  // A search that already names a brand only needs the link.
+  const named = unlisted.brands.split(' ').some(brand => query.includes(brand));
   return (
     <>
-      <section className="card recommend">
-        <h2 className="market-title">피카바이의 추천은!</h2>
-        <Suspense fallback={<p className="market-note" role="status">두 순위를 비교하는 중…</p>}>
-          <Recommendation top={top} popular={popular} />
-        </Suspense>
-      </section>
-
-      <Suspense fallback={null}>
-        <Rising top={top} popular={popular} />
-      </Suspense>
-
-      <section className="card">
-        <h2 className="market-title">쿠팡 인기 제품</h2>
-        {top.length ? <TopProducts products={top} note="쿠팡 파트너스 검색 결과 순서예요. 쿠팡 사이트의 판매량순과는 달라요." /> : <p className="market-note">{error ?? '쿠팡에서 맞는 상품을 찾지 못했어요.'}</p>}
-        <a
-          className="market-link"
-          href={`https://www.coupang.com/np/search?q=${encodeURIComponent(query)}&sorter=saleCountDesc`}
-          target="_blank"
-          rel="noopener noreferrer"
+      {!named && (
+        <Suspense
+          fallback={
+            <section className="card">
+              <h2 className="market-title">네이버 {query} 인기 브랜드</h2>
+              <p className="market-note" role="status">네이버 클릭 데이터를 확인하는 중…</p>
+            </section>
+          }
         >
-          쿠팡에서 판매량순으로 보기 ↗
-        </a>
-        {category && (
-          <Link className="market-link" href={{ pathname: '/', query: { c: category.id } }} prefetch={false}>
-            쿠팡 {category.name} 베스트 보기 →
-          </Link>
-        )}
-      </section>
-
-      <section className="card">
-        <h2 className="market-title">네이버 인기 제품</h2>
-        <Suspense fallback={<p className="market-note" role="status">네이버 클릭 데이터를 확인하는 중…</p>}>
-          <NaverPopular result={popular} />
+          <BrandLinks query={query} unlisted={unlisted} />
         </Suspense>
-        <a className="market-link" href={naverShoppingUrl(query)} target="_blank" rel="noopener noreferrer">
-          네이버 쇼핑에서 ‘{query}’ 보기 ↗
+      )}
+      <section className="card">
+        <h2 className="market-title">쿠팡 {query}</h2>
+        <p className="market-note">쿠팡이 이 상품은 목록을 제공하지 않아요. 쿠팡에서 바로 확인해 보세요.</p>
+        <a className="buy buy-wide" href={moreUrl ?? coupangSearchUrl(query)} target="_blank" rel="noopener noreferrer nofollow sponsored">
+          쿠팡에서 {query} 보기 ↗
         </a>
+        <p className="disclosure">{DISCLOSURE}</p>
       </section>
     </>
   );
 }
 
-function ProductRow({ rank, product, heading, score, hideRocket }: { rank?: number; product: CoupangProduct; heading?: string; score?: number; hideRocket?: boolean }) {
+async function BrandLinks({ query, unlisted }: { query: string; unlisted: Unlisted }) {
+  const brands = await naverBrands(unlisted);
+  if (!brands.length) return null;
+  const rows = await Promise.all(
+    brands.map(async ({ brand, score }) => {
+      const search = `${brand} ${query}`;
+      return { search, score, url: (await coupangItem(search)).moreUrl ?? coupangSearchUrl(search) };
+    }),
+  );
+  return (
+    <section className="card">
+      <h2 className="market-title">네이버 {query} 인기 브랜드</h2>
+      <p className="how">최근 7일 네이버 쇼핑에서 많이 클릭한 {unlisted.word} 브랜드예요.</p>
+      <ol className="brand-links">
+        {rows.map(({ search, score, url }, i) => (
+          <li key={search}>
+            <b>{i + 1}</b>
+            <strong>{search}</strong>
+            <span>{score}점</span>
+            <a className="buy" href={url} target="_blank" rel="noopener noreferrer nofollow sponsored">쿠팡에서 보기 ↗</a>
+          </li>
+        ))}
+      </ol>
+      <p className="disclosure">1위를 100점으로 표시했어요. {DISCLOSURE}</p>
+    </section>
+  );
+}
+
+/** Today's Coupang deals for the home page. Hidden when they can't be loaded. */
+export async function Deals() {
+  const { products } = await coupangDeals();
+  // Trips and tickets have names like "스위트 더블룸" that mean nothing on their own.
+  const deals = uniqueProducts(products.filter(p => !/투어|여행|티켓|쿠폰/.test(p.category ?? '')), 8);
+  if (!deals.length) return null;
+  return (
+    <section className="card">
+      <h2 className="market-title">오늘의 특가</h2>
+      <p className="market-note rank-note">쿠팡 골드박스 상품이에요. 매일 아침 7시 30분에 바뀌어요.</p>
+      <ul className="deals">
+        {deals.map(({ id, name, price, imageUrl, url }) => (
+          <li key={id}>
+            <a href={url ?? undefined} target="_blank" rel="noopener noreferrer nofollow sponsored">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              {imageUrl && <img src={imageUrl} alt="" loading="lazy" referrerPolicy="no-referrer" />}
+              <h3>{name}</h3>
+              <strong>{price != null ? won(price) : '가격 미확인'}</strong>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p className="disclosure">{DISCLOSURE}</p>
+    </section>
+  );
+}
+
+export async function Results({ query }: { query: string }) {
+  const { products, moreUrl, error } = await coupangTop(query);
+  const unlisted = products.length || error ? undefined : unlistedFor(query);
+  if (unlisted) return <UnlistedResults query={query} unlisted={unlisted} moreUrl={moreUrl} />;
+  const chosen = itemFor(query);
+  const type = chosen?.type;
+  const fitting = chosen?.type ? products.filter(product => fitsChoice(chosen, product.name)) : products;
+  // Coupang mixes in other types. When no name states the type, show its results as they are.
+  const listed = fitting.length ? fitting : products;
+  const top = uniqueProducts(listed, 5);
+  // Compared deeper than the five shown, so more Naver favourites can be matched.
+  const compared = uniqueProducts(listed, 10);
+  // Started once, awaited by both the recommendation and the Naver list.
+  const popular = naverPopular(query, products);
+  const guide = guideFor(query);
+  const category = products.map(p => categoryByName(p.category)).find(Boolean);
+
+  return (
+    <>
+      <Suspense
+        fallback={
+          <section className="card recommend">
+            <h2 className="market-title">피카바이의 추천은!</h2>
+            <p className="market-note" role="status">추천 제품을 고르는 중…</p>
+          </section>
+        }
+      >
+        <Recommendation top={compared} popular={popular} />
+      </Suspense>
+
+      {guide && <TypeGuide guide={guide} />}
+
+      <Suspense fallback={null}>
+        <Rising top={compared} popular={popular} />
+      </Suspense>
+
+      <section className="card">
+        <h2 className="market-title">네이버 {query} 인기 제품</h2>
+        <Suspense fallback={<p className="market-note" role="status">네이버 클릭 데이터를 확인하는 중…</p>}>
+          <NaverPopular result={popular} />
+        </Suspense>
+      </section>
+
+      <section className="card">
+        <h2 className="market-title">쿠팡 {query} 검색 상위</h2>
+        {top.length ? <TopProducts products={top} note={
+          !type ? '쿠팡 파트너스 검색 결과 순서예요. 쿠팡 사이트의 판매량순과는 달라요.'
+            : fitting.length ? `쿠팡 파트너스 검색 결과에서 제품 이름을 보고 ${type.name} 제품만 골랐어요. 쿠팡 사이트의 판매량순과는 달라요.`
+              : `이름에 ${type.name} 표시가 있는 제품이 없어 쿠팡 파트너스 검색 결과를 그대로 보여드려요.`
+        } /> : <p className="market-note">{error ?? '쿠팡에서 맞는 상품을 찾지 못했어요.'}</p>}
+        <a
+          className={top.length ? 'market-link' : 'buy buy-wide'}
+          href={moreUrl ?? coupangSearchUrl(query)}
+          target="_blank"
+          rel="noopener noreferrer nofollow sponsored"
+        >
+          쿠팡에서 더 보기 ↗
+        </a>
+        {!top.length && moreUrl && <p className="disclosure">{DISCLOSURE}</p>}
+        {category && (
+          <Link className="market-link" href={{ pathname: '/', query: { c: category.id, channel: 'coupang' } }} prefetch={false}>
+            쿠팡 {category.name} 베스트 보기 →
+          </Link>
+        )}
+      </section>
+    </>
+  );
+}
+
+/** What each type of the item is like; picking one searches for it. */
+function TypeGuide({ guide }: { guide: Guide }) {
+  return (
+    <section className="card">
+      <h2 className="market-title">{guide.item}, 어떤 걸 살까?</h2>
+      <ul className="type-guide">
+        {guide.types.map(({ name, pro, con, search }) => (
+          <li key={name}>
+            <Link href={{ pathname: '/', query: { q: search ?? `${name} ${guide.item}` } }} prefetch={false}>
+              <strong>{name}</strong>
+              <span>
+                <span><em>장점</em>{pro}</span>
+                <span className="con"><em>단점</em>{con}</span>
+              </span>
+              <b aria-hidden>›</b>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function ProductRow({ rank, product, heading, score, hideRocket }: { rank?: number; product: CoupangProduct; heading?: ReactNode; score?: number; hideRocket?: boolean }) {
   return (
     <li>
       <b>{rank ?? '↑'}</b>
@@ -78,7 +212,7 @@ function ProductRow({ rank, product, heading, score, hideRocket }: { rank?: numb
         </p>
         {product.url && (
           <a className="buy" href={product.url} target="_blank" rel="noopener noreferrer nofollow sponsored">
-            구매하러 가기 ↗
+            쿠팡에서 구매하기 ↗
           </a>
         )}
       </div>
@@ -86,18 +220,69 @@ function ProductRow({ rank, product, heading, score, hideRocket }: { rank?: numb
   );
 }
 
-export async function CategoryBest({ category }: { category: Category }) {
-  const { products, error } = await coupangBest(category.id);
-  const best = uniqueProducts(products, 10);
+export function CategoryBest({ category, market }: { category: Category; market: 'coupang' | 'naver' }) {
   return (
     <section className="card">
-      <h2 className="market-title">쿠팡 {category.name} 베스트</h2>
-      {best.length ? (
-        <TopProducts products={best} note="쿠팡 파트너스의 카테고리별 베스트 상품이에요." />
-      ) : (
-        <p className="market-note">{error ?? '베스트 상품이 없어요.'}</p>
-      )}
+      <h2 className="market-title">{category.name} 베스트</h2>
+      <p className="market-note rank-note">
+        {market === 'naver' ? '네이버는 최근 7일 클릭이 많은 품목순으로 보여드려요.' : '쿠팡은 카테고리 베스트 상품순으로 보여드려요.'}
+      </p>
+      {market === 'naver' ? <NaverItems category={category} /> : <CoupangBest category={category} />}
     </section>
+  );
+}
+
+async function CoupangBest({ category }: { category: Category }) {
+  const { products, error } = await coupangBest(category.id);
+  const best = uniqueProducts(products, 10);
+  return best.length
+    ? <TopProducts products={best} note="쿠팡 파트너스가 제공하는 순서로, 쿠팡 사이트의 판매량순과는 달라요." />
+    : <p className="market-note">{error ?? '베스트 상품이 없어요.'}</p>;
+}
+
+/**
+ * First product named after the item, else the first sharing two letters in a row with it.
+ * Coupang pads weak searches with unrelated products, so none may qualify.
+ */
+function productFor(item: string, results: CoupangProduct[]) {
+  const products = [...results].sort((a, b) => Number(looksOutdated(a.name)) - Number(looksOutdated(b.name)));
+  const word = item.replace(/^남자/, '').toLowerCase();
+  const pairs = Array.from({ length: word.length - 1 }, (_, i) => word.slice(i, i + 2));
+  const names = products.map(product => product.name.replace(/\s/g, '').toLowerCase());
+  const exact = names.findIndex(name => name.includes(word));
+  return products[exact >= 0 ? exact : names.findIndex(name => pairs.some(pair => name.includes(pair)))];
+}
+
+/** Items ordered by Naver clicks, each with its first Coupang search result. */
+async function NaverItems({ category }: { category: Category }) {
+  const result = await naverItems(category.id);
+  if (result.status !== 'ok') return <p className="market-note">네이버 인기 데이터를 불러오지 못했어요.</p>;
+  const { prefix = '' } = NAVER_ITEMS[category.id];
+  const rows = await Promise.all(
+    result.keywords.map(async (keyword, i) => {
+      const query = prefix + keyword;
+      return { keyword, query, rank: i + 1, product: productFor(keyword, (await coupangItem(query)).products) };
+    }),
+  );
+  const found = rows.filter(row => row.product);
+  if (!found.length) return <p className="market-note">쿠팡 상품을 불러오지 못했어요.</p>;
+  return (
+    <>
+      <ol className="top-products">
+        {found.map(({ keyword, query, rank, product }) => (
+          <ProductRow
+            key={keyword}
+            rank={rank}
+            product={product}
+            heading={<Link href={{ pathname: '/', query: { q: query } }} prefetch={false}>{keyword} 더 보기 →</Link>}
+            hideRocket
+          />
+        ))}
+      </ol>
+      <p className="disclosure">
+        피카바이가 고른 주요 품목을 네이버 쇼핑 클릭량으로 비교했어요. ({result.from} ~ {result.to}, 네이버 쇼핑 인사이트) 제품은 쿠팡 파트너스 검색 결과에서 품목과 맞는 상품을 앞에서부터 고른 것으로, 판매량 순위는 아니에요. 이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.
+      </p>
+    </>
   );
 }
 
@@ -116,28 +301,35 @@ function TopProducts({ products, note }: { products: CoupangProduct[]; note: str
   );
 }
 
-/** In both lists, lowest rank sum wins; ties go to the better Naver rank. */
+/**
+ * Among Naver's five, the lowest rank sum of those Coupang's results also hold, else Naver's first.
+ * Naver only ranks brands, so Coupang's place keeps a top brand's outdated product from winning.
+ */
 function pickRecommendation(top: CoupangProduct[], popular: Popular) {
   if (popular.status !== 'ok') return null;
-  return popular.items
-    .map(({ product }, i) => ({ product, naver: i + 1, coupang: top.findIndex(p => p.id === product.id) + 1 }))
-    .filter(item => item.coupang > 0)
-    .sort((a, b) => a.coupang + a.naver - (b.coupang + b.naver) || a.naver - b.naver)[0] ?? null;
+  const items = popular.items.map(({ product, rank }) => ({
+    product,
+    naver: rank,
+    coupang: top.findIndex(p => p.id === product.id) + 1,
+  }));
+  const both = items.filter(item => item.coupang > 0);
+  return both.sort((a, b) => a.naver + a.coupang - (b.naver + b.coupang) || a.naver - b.naver)[0] ?? items[0] ?? null;
 }
 
 async function Recommendation({ top, popular }: { top: CoupangProduct[]; popular: Promise<Popular> }) {
   const pick = pickRecommendation(top, await popular);
-  if (!pick) return <p className="market-note">쿠팡과 네이버 순위에 함께 오른 제품이 없어서 이번엔 추천을 쉬어요.</p>;
+  if (!pick) return null;
   const { product, coupang, naver } = pick;
   return (
-    <>
+    <section className="card recommend">
+      <h2 className="market-title">피카바이의 추천은!</h2>
       <div className="recommend-body">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {product.imageUrl && <img src={product.imageUrl} alt="" referrerPolicy="no-referrer" />}
         <div>
           <p className="recommend-ranks">
-            <span>쿠팡 {coupang}위</span>
             <span>네이버 {naver}위</span>
+            {coupang > 0 && <span>쿠팡 검색 {coupang}위</span>}
           </p>
           <h3>{product.name}</h3>
           <p className="pick-price">
@@ -148,13 +340,13 @@ async function Recommendation({ top, popular }: { top: CoupangProduct[]; popular
       </div>
       {product.url && (
         <a className="buy" href={product.url} target="_blank" rel="noopener noreferrer nofollow sponsored">
-          구매하러 가기 ↗
+          쿠팡에서 구매하기 ↗
         </a>
       )}
       <p className="disclosure">
-        아래 두 순위에 모두 오른 제품 중 두 순위를 합쳐 가장 앞선 제품이에요. 네이버 순위는 브랜드 기준이에요. 이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.
+        네이버 인기 순위를 우선으로 골랐어요. 네이버 순위는 브랜드 기준이에요. 이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.
       </p>
-    </>
+    </section>
   );
 }
 
@@ -192,14 +384,18 @@ async function NaverPopular({ result }: { result: Promise<Popular> }) {
   }
   return (
     <>
-      <p className="market-note naver-note">순위는 네이버 쇼핑 인기 순위를 참고했고, 구매는 쿠팡으로 이어져요.</p>
+      <p className="how">
+        {popular.basis
+          ? `최근 7일 네이버 쇼핑에서 많이 클릭한 ${popular.basis.item} 브랜드의 ${popular.basis.type} 제품을 골랐어요.`
+          : '최근 7일 네이버 쇼핑에서 많이 클릭한 브랜드를 기준으로 골랐어요.'}
+      </p>
       <ol className="top-products">
-        {popular.items.map(({ keyword, score, product }, i) => (
-          <ProductRow key={keyword} rank={i + 1} product={product} heading={keyword} score={score} hideRocket />
+        {popular.items.map(({ rank, keyword, score, product }) => (
+          <ProductRow key={keyword} rank={rank} product={product} heading={keyword} score={score} hideRocket />
         ))}
       </ol>
       <p className="disclosure">
-        쿠팡 상위 제품의 브랜드를 네이버 쇼핑 클릭량으로 비교했어요. 1위가 100점이에요. ({popular.from} ~ {popular.to}, 네이버 쇼핑 인사이트) 상품과 가격은 쿠팡 기준이에요. 이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.
+        네이버 쇼핑 인사이트 {popular.from} ~ {popular.to} 기준, 1위를 100점으로 표시했어요. 가격과 구매는 쿠팡 기준이에요. 이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.
       </p>
     </>
   );

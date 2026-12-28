@@ -1,34 +1,54 @@
 import 'server-only';
-import { bestCoupang, CoupangError, searchCoupang, type CoupangProduct } from './coupang';
+import { bestCoupang, CATEGORY_CALLS_PER_MINUTE, CoupangError, goldboxCoupang, searchCoupang, type CoupangProduct } from './coupang';
 
 // Signed requests differ every second, so fetch caching can't help. Keep recent
 // results in this process to stay under Coupang's call limit.
 const TTL = 60 * 60_000;
 const MAX_ENTRIES = 200;
-type Cache = Map<string, { at: number; products: CoupangProduct[] }>;
+type Found = { products: CoupangProduct[]; moreUrl: string | null };
+type Cache = Map<string, Found & { at: number }>;
 // On globalThis so dev reloads don't drop it and spend more calls.
-const store = globalThis as typeof globalThis & { __coupangCache?: Cache };
-const cache = (store.__coupangCache ??= new Map());
+const store = globalThis as typeof globalThis & { __coupangFound?: Cache };
+const cache = (store.__coupangFound ??= new Map());
 
-export type CoupangResult = { products: CoupangProduct[]; error: string | null };
+export type CoupangResult = Found & { error: string | null };
 
-async function cached(key: string, load: () => Promise<CoupangProduct[]>): Promise<CoupangResult> {
+async function cached(key: string, load: () => Promise<Found>): Promise<CoupangResult> {
   const hit = cache.get(key);
-  if (hit && Date.now() - hit.at < TTL) return { products: hit.products, error: null };
+  if (hit && Date.now() - hit.at < TTL) return { products: hit.products, moreUrl: hit.moreUrl, error: null };
   try {
-    const products = (await load()).sort((a, b) => (a.rank ?? Infinity) - (b.rank ?? Infinity) || 0);
+    const { products: loaded, moreUrl } = await load();
+    const products = loaded.sort((a, b) => (a.rank ?? Infinity) - (b.rank ?? Infinity) || 0);
     cache.delete(key);
     if (cache.size >= MAX_ENTRIES) cache.delete(cache.keys().next().value!);
-    cache.set(key, { at: Date.now(), products });
-    return { products, error: null };
+    cache.set(key, { at: Date.now(), products, moreUrl });
+    return { products, moreUrl, error: null };
   } catch (error) {
     console.error('[coupang]', error instanceof Error ? error.message : error);
-    return { products: [], error: error instanceof CoupangError ? error.message : '쿠팡 상품을 불러오지 못했어요.' };
+    return { products: [], moreUrl: null, error: error instanceof CoupangError ? error.message : '쿠팡 상품을 불러오지 못했어요.' };
   }
 }
 
-export const coupangTop = (query: string) => cached(`search:${query}`, () => searchCoupang(query, 10));
-export const coupangBest = (categoryId: number) => cached(`best:${categoryId}`, () => bestCoupang(categoryId));
+const only = async (products: Promise<CoupangProduct[]>): Promise<Found> => ({ products: await products, moreUrl: null });
+
+/** Today's deals. Keyed by the day that starts at 7:30 in Korea, when Coupang replaces them. */
+export const coupangDeals = () =>
+  cached(`goldbox:${new Date(Date.now() + 1.5 * 3_600_000).toISOString().slice(0, 10)}`, () => only(goldboxCoupang()));
+
+/** Coupang answers a search it has no results for with today's deals. Treat those as no results. */
+async function search(query: string, maxCalls?: number): Promise<Found> {
+  const found = await searchCoupang(query, 10, maxCalls);
+  // Deals span many categories, real results few, so most searches skip the comparison.
+  if (new Set(found.products.map(p => p.category)).size < 4) return found;
+  const deals = new Set((await coupangDeals()).products.map(p => p.id));
+  const matching = found.products.filter(p => deals.has(p.id)).length;
+  return matching >= found.products.length * 0.8 ? { ...found, products: [] } : found;
+}
+
+export const coupangTop = (query: string) => cached(`search:${query}`, () => search(query));
+/** Same results as coupangTop, for category pages: gives way to searches when calls run low. */
+export const coupangItem = (query: string) => cached(`search:${query}`, () => search(query, CATEGORY_CALLS_PER_MINUTE));
+export const coupangBest = (categoryId: number) => cached(`best:${categoryId}`, () => only(bestCoupang(categoryId)));
 
 /** Options of one product share an id; keep the highest-placed one. */
 export function uniqueProducts(products: CoupangProduct[], limit: number) {

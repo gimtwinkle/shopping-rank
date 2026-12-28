@@ -1,6 +1,6 @@
 ﻿import { StatusBar } from 'expo-status-bar';
-import { useState } from 'react';
-import { Image, Keyboard, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Image, Keyboard, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { markets, sampleProducts, searchSampleProducts, type SampleProduct } from './sample-products';
 
 const won = (price: number) => `${price.toLocaleString('ko-KR')}원`;
@@ -81,6 +81,14 @@ function RankedProduct({ product, rank, saved, onSave }: {
 }
 
 export default function App() {
+  const [launching, setLaunching] = useState(true);
+  const window = useWindowDimensions();
+  // The measured view is exact where the window size leaves out system bars.
+  const [launchSize, setLaunchSize] = useState<{ width: number; height: number } | null>(null);
+  useEffect(() => {
+    const timer = setTimeout(() => setLaunching(false), 1200);
+    return () => clearTimeout(timer);
+  }, []);
   const [screen, setScreen] = useState<Screen>('홈');
   const [input, setInput] = useState('');
   const [keyword, setKeyword] = useState('');
@@ -103,16 +111,39 @@ export default function App() {
   function renderSearch() {
     return (
       <View style={styles.searchBar}>
-        <Image source={icons.search} style={styles.searchIcon} />
+        <Pressable accessibilityRole="button" accessibilityLabel="검색" onPress={() => openRanking(input.trim())} style={styles.searchButton}>
+          <Image source={icons.search} style={styles.searchIcon} />
+        </Pressable>
         <TextInput
-          accessibilityLabel="상품 키워드" placeholder="찾고 싶은 상품을 검색해보세요"
-          placeholderTextColor="#77716d" value={input} onChangeText={setInput}
+          accessibilityLabel="상품 키워드" placeholder="사고 싶은 물건을 검색해 보세요"
+          placeholderTextColor="#858585" value={input} onChangeText={setInput}
           maxLength={100} returnKeyType="search" onSubmitEditing={() => openRanking(input.trim())}
           style={styles.input}
         />
-        <Pressable accessibilityRole="button" onPress={() => openRanking(input.trim())} style={styles.searchButton}>
-          <Text style={styles.searchButtonLabel}>검색</Text>
-        </Pressable>
+
+      </View>
+    );
+  }
+
+  if (launching) {
+    // Fill the screen and crop the overflow, keeping the logo and the rabbit in view.
+    const { width, height } = launchSize ?? window;
+    const scale = Math.max(width / 852, height / 1846);
+    const image = { width: 852 * scale, height: 1846 * scale };
+    return (
+      <View style={styles.launch} onLayout={({ nativeEvent }) => setLaunchSize(nativeEvent.layout)}>
+        <StatusBar style="light" />
+        <Image
+          source={require('./assets/splash-icon.png')}
+          accessibilityLabel="피카바이"
+          style={{
+            ...image,
+            position: 'absolute',
+            left: (width - image.width) / 2,
+            top: (height - image.height) * (width / height < 2 / 3 ? 0.8 : 0.25),
+          }}
+          onError={() => setLaunching(false)}
+        />
       </View>
     );
   }
@@ -123,9 +154,8 @@ export default function App() {
       <View style={styles.shell}>
         <View style={styles.header}>
           <Pressable accessibilityRole="button" accessibilityLabel="홈" onPress={() => setScreen('홈')}>
-            <Text style={styles.brand}>며뒤?</Text>
+            <Image source={require('./assets/logo.png')} style={styles.brand} />
           </Pressable>
-          <Text style={styles.tagline}>쇼핑랭크</Text>
           <Pressable accessibilityRole="button" accessibilityLabel="찜한 상품 보기" onPress={() => setScreen('찜')} style={styles.headerHeart}>
             <Text style={styles.heart}>{saved.length > 0 ? '♥' : '♡'}</Text>
           </Pressable>
@@ -134,30 +164,35 @@ export default function App() {
           {screen === '홈' && (
             <>
               <View style={styles.intro}>
-                <Text style={styles.eyebrow}>내가 지금 사려는 이거,</Text>
-                <Text accessibilityRole="header" style={styles.heroTitle}>지금 몇 위야?</Text>
-                <View style={styles.underline} />
+                <Text style={styles.eyebrow}>사기전에 살짝!</Text>
+                <Text accessibilityRole="header" style={[styles.heroTitle, { fontSize: Math.min(window.width * .065, 32) }]}>
+                  나만의 <Text style={styles.titleUnderline}>소비참고서</Text>
+                </Text>
+                <View style={styles.stores}>
+                  <Text style={styles.storeTag}>네이버</Text>
+                  <Text style={[styles.storeTag, styles.greenTag]}>G마켓</Text>
+                  <Text style={styles.sampleNote}>샘플 상품 가격을 비교해드려요.</Text>
+                </View>
+                <View style={styles.peek}>
+                  <Image source={require('./assets/bunny.png')} style={styles.bunny} />
+                </View>
               </View>
               {renderSearch()}
-              <View style={styles.chipRow}>
-                {['전체', '립밤', '텀블러', '이어폰'].map((category) => (
-                  <Pressable key={category} accessibilityRole="button" onPress={() => openRanking(category === '전체' ? '' : category)} style={[styles.chip, category === '전체' && styles.activeChip]}>
-                    <Text style={category === '전체' ? styles.activeLabel : styles.chipLabel}>{category}</Text>
+              <Text style={[styles.sectionTitle, { marginTop: 20, textAlign: 'left' }]}>추천 검색어 🔥</Text>
+              <View style={styles.keywords}>
+                {['립밤', '텀블러', '이어폰', '물병', '보습', '무선', '보온', '틴트'].map(term => (
+                  <Pressable key={term} accessibilityRole="button" onPress={() => openRanking(term)} style={styles.keyword}>
+                    <Text style={styles.chipLabel}>{term}</Text>
                   </Pressable>
                 ))}
               </View>
               <Pressable accessibilityRole="button" onPress={() => openRanking()} style={styles.banner}>
                 <View style={styles.bannerCopy}>
-                  <Text style={styles.bannerTitle}>네이버 · G마켓{'\n'}상품 가격 비교</Text>
-                  <Text style={styles.muted}>동일 상품의 스토어 가격 비교 · 샘플</Text>
+                  <Text style={styles.sectionTitle}>피카바이 사용법</Text>
+                  <Text style={styles.sampleNote}>상품을 검색하고, 샘플 순위와{'\n'}가격을 비교해 보세요.</Text>
                 </View>
-                <View style={styles.marketStack}>
-                  {markets.map((name, index) => (
-                    <View key={name} style={[styles.bannerTile, { transform: [{ rotate: ['-12deg', '12deg'][index] }] }]}>
-                      <MarketMark market={name} large />
-                    </View>
-                  ))}
-                </View>
+                <Image source={require('./assets/icon.png')} style={styles.guideIcon} />
+                <Text style={styles.sectionTitle}>›</Text>
               </Pressable>
               <View style={styles.shortcutRow}>
                 {[
@@ -240,42 +275,47 @@ export default function App() {
   );
 }
 
-const bg = '#fbf8f5';
-const ink = '#251a17';
-const muted = '#665e5a';
-const red = '#b7352b';
-const line = '#ece2dc';
-const paper = '#fffdfb';
+const bg = '#FFFFFF';
+const ink = '#252525';
+const muted = '#858585';
+const red = '#E96555';
+const line = '#EAE8E6';
+const paper = '#FFFFFF';
 const shadow = { boxShadow: '0 2px 6px #4c272115' };
 
 const styles = StyleSheet.create({
-  safe: { backgroundColor: '#f2ece7', flex: 1 },
+  launch: { flex: 1, backgroundColor: '#FB5561', overflow: 'hidden' },
+  safe: { backgroundColor: '#FFFFFF', flex: 1 },
   shell: { alignSelf: 'center', backgroundColor: bg, flex: 1, maxWidth: 520, width: '100%' },
   header: { alignItems: 'center', flexDirection: 'row', gap: 11, paddingHorizontal: 22, paddingVertical: 14 },
-  brand: { color: red, fontSize: 32, fontWeight: '900', letterSpacing: -2.2 },
-  tagline: { color: ink, fontSize: 14, fontWeight: '700' },
+  brand: { width: 180, height: 60, resizeMode: 'contain' },
   headerHeart: { alignItems: 'center', marginLeft: 'auto', minHeight: 44, minWidth: 44, justifyContent: 'center' },
   content: { gap: 15, paddingHorizontal: 19, paddingBottom: 18 },
-  intro: { paddingLeft: 7, paddingTop: 17, paddingBottom: 7 },
-  eyebrow: { color: muted, fontSize: 19, fontWeight: '700', letterSpacing: -0.5 },
-  heroTitle: { color: ink, fontSize: 40, fontWeight: '900', letterSpacing: -2.5, marginTop: 4 },
-  underline: { backgroundColor: '#d77d51', borderRadius: 5, height: 4, marginLeft: 128, marginTop: 6, transform: [{ rotate: '-5deg' }], width: 80 },
-  searchBar: { ...shadow, alignItems: 'center', backgroundColor: paper, borderColor: '#e5dbd4', borderRadius: 28, borderWidth: 1.5, flexDirection: 'row', gap: 7, minHeight: 51, paddingHorizontal: 12 },
+  intro: { paddingHorizontal: 6, paddingTop: 18, paddingBottom: 37 },
+  eyebrow: { color: ink, fontSize: 15, letterSpacing: -.5 },
+  heroTitle: { color: ink, fontWeight: '900', letterSpacing: -1, marginBottom: 10 },
+  titleUnderline: { textDecorationLine: 'underline', textDecorationColor: '#FFE9E6' },
+  stores: { flexDirection: 'row', alignItems: 'center', gap: 4, flexWrap: 'wrap' },
+  storeTag: { fontWeight: '800', color: '#c9372c', backgroundColor: '#ffe9e6', borderRadius: 16, overflow: 'hidden', paddingVertical: 5, paddingHorizontal: 9, fontSize: 12 },
+  greenTag: { color: '#123e32', backgroundColor: '#d6f2e8' },
+  sampleNote: { color: ink, fontSize: 13, lineHeight: 21, letterSpacing: -.5 },
+  peek: { position: 'absolute', right: 4, bottom: -16, width: 86, height: 44, overflow: 'hidden' },
+  bunny: { width: 86, height: 86, marginTop: -14 },
+  keywords: { flexDirection: 'row', flexWrap: 'wrap', gap: '3%', rowGap: 10 },
+  keyword: { backgroundColor: '#F6F5F3', borderRadius: 22, width: '22%', alignItems: 'center', justifyContent: 'center', minHeight: 38 },
+  guideIcon: { width: '21%', aspectRatio: 1, borderRadius: 14 },
+  searchBar: { ...shadow, alignItems: 'center', backgroundColor: paper, borderColor: red, borderRadius: 28, borderWidth: 1.5, flexDirection: 'row', gap: 7, minHeight: 51, paddingHorizontal: 12 },
   searchIcon: { tintColor: red, height: 24, width: 24 },
   input: { color: ink, flex: 1, fontSize: 14, minHeight: 44, minWidth: 0 },
   searchButton: { justifyContent: 'center', minHeight: 44, paddingHorizontal: 4 },
-  searchButtonLabel: { color: red, fontSize: 13, fontWeight: '800' },
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
   chip: { ...shadow, alignItems: 'center', backgroundColor: paper, borderColor: line, borderRadius: 22, borderWidth: 1, justifyContent: 'center', minHeight: 41, paddingHorizontal: 11 },
   activeChip: { backgroundColor: red, borderColor: red },
   chipLabel: { color: ink, fontSize: 13, fontWeight: '800' },
   activeLabel: { color: '#ffffff', fontSize: 13, fontWeight: '800' },
-  banner: { alignItems: 'center', backgroundColor: '#faebe6', borderRadius: 19, flexDirection: 'row', gap: 4, minHeight: 144, padding: 16 },
+  banner: { alignItems: 'center', backgroundColor: '#FFF3F1', borderRadius: 19, flexDirection: 'row', gap: 12, minHeight: 114, padding: 18, marginTop: 22 },
   bannerCopy: { flex: 1, gap: 7 },
-  bannerTitle: { color: ink, fontSize: 23, fontWeight: '900', letterSpacing: -1, lineHeight: 29 },
   muted: { color: muted, fontSize: 13, lineHeight: 19 },
-  marketStack: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', width: 112 },
-  bannerTile: { ...shadow, backgroundColor: paper, borderRadius: 12, margin: 2, padding: 3 },
   mark: { backgroundColor: paper, borderRadius: 5, height: 22, width: 22 },
   largeMark: { borderRadius: 9, height: 43, width: 43 },
   shortcutRow: { flexDirection: 'row', gap: 6 },
@@ -285,7 +325,7 @@ const styles = StyleSheet.create({
   sectionHeading: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between', marginTop: 3 },
   sectionTitle: { color: ink, fontSize: 18, fontWeight: '900', letterSpacing: -0.55 },
   featured: { flexDirection: 'row', gap: 8 },
-  featureCard: { alignItems: 'center', backgroundColor: '#f3ede8', borderRadius: 12, flex: 1, gap: 4, minWidth: 0, padding: 6 },
+  featureCard: { alignItems: 'center', backgroundColor: '#F6F5F3', borderRadius: 12, flex: 1, gap: 4, minWidth: 0, padding: 6 },
   featureImage: { height: 70, resizeMode: 'contain', width: '100%' },
   screenTitle: { color: ink, fontSize: 29, fontWeight: '900', letterSpacing: -1 },
   controls: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 7, justifyContent: 'space-between' },
@@ -294,16 +334,16 @@ const styles = StyleSheet.create({
   rank: { color: ink, fontSize: 25, fontWeight: '900', minWidth: 32, paddingTop: 5 },
   rankUnit: { fontSize: 11 },
   red: { color: red },
-  resultImage: { backgroundColor: '#f4ede7', borderRadius: 11, height: 66, resizeMode: 'contain', width: 61 },
+  resultImage: { backgroundColor: '#F6F5F3', borderRadius: 11, height: 66, resizeMode: 'contain', width: 61 },
   resultInfo: { flex: 1, gap: 3, minWidth: 0 },
   productName: { color: ink, fontSize: 16, fontWeight: '900', letterSpacing: -0.4 },
   priceRow: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   resultPrice: { color: ink, fontSize: 19, fontWeight: '900', letterSpacing: -0.4 },
-  priceTag: { backgroundColor: '#fae7e2', borderRadius: 10, color: red, fontSize: 10, fontWeight: '800', overflow: 'hidden', paddingHorizontal: 6, paddingVertical: 3 },
+  priceTag: { backgroundColor: '#FFF1EB', borderRadius: 10, color: red, fontSize: 10, fontWeight: '800', overflow: 'hidden', paddingHorizontal: 6, paddingVertical: 3 },
   heartButton: { alignItems: 'center', justifyContent: 'center', minHeight: 44, minWidth: 33 },
   heart: { color: ink, fontSize: 28, lineHeight: 32 },
   offers: { flexDirection: 'row', flexWrap: 'wrap', gap: 5 },
-  offer: { alignItems: 'center', backgroundColor: '#f5efea', borderRadius: 9, flexDirection: 'row', gap: 4, padding: 4 },
+  offer: { alignItems: 'center', backgroundColor: '#F6F5F3', borderRadius: 9, flexDirection: 'row', gap: 4, padding: 4 },
   offerPrice: { color: ink, fontSize: 12, fontWeight: '800' },
   empty: { color: muted, paddingVertical: 21, textAlign: 'center' },
   navigation: { backgroundColor: bg, borderColor: line, borderTopWidth: 1, flexDirection: 'row', paddingHorizontal: 13, paddingVertical: 6 },

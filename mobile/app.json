@@ -1,6 +1,6 @@
 {
     "expo":  {
-                 "name":  "쇼핑랭크",
+                 "name":  "피카바이",
                  "slug":  "shopping-rank",
                  "version":  "1.0.0",
                  "orientation":  "portrait",
@@ -11,11 +11,9 @@
                          },
                  "android":  {
                                  "adaptiveIcon":  {
-                                                      "backgroundColor":  "#E6F4FE",
-                                                      "foregroundImage":  "./assets/android-icon-foreground.png",
-                                                      "backgroundImage":  "./assets/android-icon-background.png",
-                                                      "monochromeImage":  "./assets/android-icon-monochrome.png"
-                                                  },
+                                                      "backgroundColor":  "#E96555",
+                                                      "foregroundImage":  "./assets/android-icon-foreground.png"
+                 },
                                  "predictiveBackGestureEnabled":  false
                              },
                  "web":  {
