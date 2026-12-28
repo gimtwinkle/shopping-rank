@@ -57,7 +57,7 @@ async function runCoupang(
   }
   onSearch(keyword, 'coupang');
   try {
-    const products = await searchCoupang(keyword);
+    const { products } = await searchCoupang(keyword);
     for (const p of products) seen.set(p.id, p);
     const rows = products.map(({ id, name, price, rocket }) => ({ id, name, price, rocket }));
     return { type: 'tool_result', tool_use_id: block.id, content: rows.length ? JSON.stringify(rows) : '검색 결과 없음' };

@@ -11,15 +11,18 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: '피카바이', statusBarStyle: 'default' },
 };
 
-export const viewport: Viewport = { themeColor: '#f7f6ef' };
+export const viewport: Viewport = { themeColor: '#FFFFFF' };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="ko">
       <body>
+        <div className="launch-screen" aria-hidden="true">
+          <img src="/splash.webp" alt="" fetchPriority="high" width="852" height="1846" />
+        </div>
         <header className="masthead">
           <Link href="/" className="wordmark" aria-label="피카바이 홈">
-            peekabuy<span>!</span>
+            <img src="/peekabuy-logo.png" width="180" height="60" alt="피카바이" />
           </Link>
         </header>
         <main className="main">{children}</main>

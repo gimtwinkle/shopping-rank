@@ -25,6 +25,19 @@ export function coupangEnabled() {
 const isRecord = (v: unknown): v is Record<string, unknown> => v !== null && typeof v === 'object' && !Array.isArray(v);
 const text = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : null);
 
+function coupangUrl(value: unknown) {
+  const href = httpsUrl(value);
+  return href && /(^|\.)coupang\.com$/.test(new URL(href).hostname) ? href : null;
+}
+
+function purchaseUrl(value: unknown, id: string, name: string) {
+  const href = coupangUrl(value);
+  if (href) return href;
+  return /^\d+$/.test(id)
+    ? 'https://www.coupang.com/vp/products/' + id
+    : 'https://www.coupang.com/np/search?q=' + encodeURIComponent(name);
+}
+
 function httpsUrl(value: unknown) {
   if (typeof value !== 'string') return null;
   try {
@@ -35,22 +48,27 @@ function httpsUrl(value: unknown) {
   }
 }
 
+// Photos come at 1000x1000 otherwise, hundreds of KB each. The largest is shown about 125px wide.
+const IMAGE_SIZE = '320x320';
+
 // Coupang allows 50 searches a minute. Per process, so a safety net rather than a guarantee.
 const MAX_CALLS_PER_MINUTE = 45;
+/** Category pages make five calls each, so they stop here and leave the rest for people searching. */
+export const CATEGORY_CALLS_PER_MINUTE = 30;
 let calls: number[] = [];
 
-async function request(path: string, params: Record<string, string>): Promise<unknown> {
+async function request(path: string, params: Record<string, string>, maxCalls = MAX_CALLS_PER_MINUTE): Promise<unknown> {
   const accessKey = process.env.COUPANG_ACCESS_KEY?.trim();
   const secretKey = process.env.COUPANG_SECRET_KEY?.trim();
   if (!accessKey || !secretKey) throw new CoupangError('쿠팡 파트너스 API 키가 없어요.');
 
   const now = Date.now();
   calls = calls.filter(time => time > now - 60_000);
-  if (calls.length >= MAX_CALLS_PER_MINUTE) throw new CoupangError('지금 찾는 사람이 많아요. 잠시 후 다시 해 주세요.');
+  if (calls.length >= maxCalls) throw new CoupangError('지금 찾는 사람이 많아요. 잠시 후 다시 해 주세요.');
   calls.push(now);
 
   const url = new URL(PRODUCTS_PATH + path, 'https://api-gateway.coupang.com');
-  for (const [name, value] of Object.entries(params)) url.searchParams.set(name, value);
+  for (const [name, value] of Object.entries({ imageSize: IMAGE_SIZE, ...params })) url.searchParams.set(name, value);
   const timestamp = new Date().toISOString().slice(2, 19).replace(/[-:]/g, '') + 'Z';
   const signature = createHmac('sha256', secretKey)
     .update(`${timestamp}GET${url.pathname}${url.search.slice(1)}`)
@@ -91,7 +109,7 @@ function parseProducts(rows: unknown): CoupangProduct[] {
       name,
       price: typeof price === 'number' && Number.isSafeInteger(price) && price >= 0 ? price : null,
       imageUrl: httpsUrl(row.productImage),
-      url: httpsUrl(row.productUrl),
+      url: purchaseUrl(row.productUrl, id, name),
       rocket: row.isRocket === true,
       rank: typeof row.rank === 'number' && Number.isSafeInteger(row.rank) && row.rank > 0 ? row.rank : null,
       category: text(row.categoryName),
@@ -99,11 +117,18 @@ function parseProducts(rows: unknown): CoupangProduct[] {
   });
 }
 
-export async function searchCoupang(keyword: string, limit = 5): Promise<CoupangProduct[]> {
+/** `moreUrl` is an affiliate link to Coupang's own results page. */
+export async function searchCoupang(keyword: string, limit = 5, maxCalls?: number) {
   const query = keyword.trim().slice(0, 100);
   if (!query) throw new CoupangError('검색어가 비어 있어요.');
-  const data = await request('/search', { keyword: query, limit: String(limit) });
-  return parseProducts(isRecord(data) ? data.productData : null);
+  const data = await request('/search', { keyword: query, limit: String(limit) }, maxCalls);
+  const { productData, landingUrl } = isRecord(data) ? data : {};
+  return { products: parseProducts(productData), moreUrl: coupangUrl(landingUrl) };
+}
+
+/** Today's deals, replaced every morning at 7:30 in Korea. */
+export async function goldboxCoupang(): Promise<CoupangProduct[]> {
+  return parseProducts(await request('/goldbox', {}));
 }
 
 /** Best products of a whole category. The API cannot narrow this by keyword. */
