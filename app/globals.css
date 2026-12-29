@@ -224,8 +224,10 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
 .beta .card { margin-top: .75rem; }
 .beta h3 { font-weight: 800; letter-spacing: -.03em; line-height: 1.4; word-break: keep-all; overflow-wrap: anywhere; }
 .beta-body { display: grid; grid-template-columns: min(34%, 9rem) 1fr; gap: 1rem; align-items: center; }
+.beta-how { margin: -.35rem 0 .8rem; color: #6b6b6b; font-size: .85rem; word-break: keep-all; }
+.beta-body:not(:has(.beta-photo)), .beta-others li:not(:has(.beta-photo)) { grid-template-columns: 1fr; }
 .beta-body h3 { font-size: 1.2rem; }
-.beta-photo { display: grid; place-items: center; width: 100%; aspect-ratio: 1; border-radius: .7rem; background: white; color: #757575; font-size: .72rem; text-align: center; word-break: keep-all; }
+.beta-photo { width: 100%; aspect-ratio: 1; border-radius: .7rem; background: white; object-fit: contain; }
 .beta-price { margin-top: .35rem; }
 .beta-price strong { display: block; font-size: 1.2rem; font-weight: 850; font-variant-numeric: tabular-nums; }
 .beta-price span { display: block; color: #6b6b6b; font-size: .8rem; word-break: keep-all; }
