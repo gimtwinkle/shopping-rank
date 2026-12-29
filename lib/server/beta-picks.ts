@@ -7,6 +7,8 @@ import { coupangLinks } from './popular';
 // content/picks.json is written by hand and holds only what the page shows.
 type Offer = { name: string; size: string; price: number; store: string; checkedOn: string; soldOut: boolean; coupangId: string };
 type BetaPicks = {
+  /** Other searches that mean this kind, without spaces. */
+  words?: string[];
   section: string;
   category: string;
   channels: string[];
@@ -24,8 +26,10 @@ export const answerFor = (kind: string) => answers.get(kind);
 
 /** The kind a search asks for as a whole, when there is an answer for it. */
 export function answeredKind(query: string) {
-  const kind = kindOf(query);
-  return answers.has(kind) ? kind : null;
+  const word = kindOf(query);
+  if (answers.has(word)) return word;
+  for (const [kind, { words }] of answers) if (words?.includes(word)) return kind;
+  return null;
 }
 
 /** Where to buy each product, by Coupang id: the affiliate link, or the plain page while there is none. */

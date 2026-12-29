@@ -57,7 +57,7 @@ export async function Answer({ kind }: { kind: string }) {
       <summary>왜 이 상품인가요?</summary>
       <dl>
         <dt>어떻게 골랐나요?</dt>
-        <dd>{channels.join('과 ')}의 {category} 인기 목록에 함께 오른 상품을 추리고, 가격과 용량을 비교해 피카바이가 하나를 골랐어요. {note}</dd>
+        <dd>{channels.join('과 ')}의 {category} 인기 목록에 함께 오른 상품을 추리고, 그중 두 곳에서 고르게 인기 있는 하나를 피카바이가 골랐어요. {note}</dd>
         <dt>어디를 참고했나요?</dt>
         <dd>{channels.join(', ')}</dd>
         <dt>언제 자료인가요?</dt>
