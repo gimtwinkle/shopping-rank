@@ -3,7 +3,7 @@ import Form from 'next/form';
 import Link from 'next/link';
 import { CATEGORIES } from '@/lib/categories';
 import { cleanQuery } from '@/lib/query';
-import { CategoryBest, Deals, Results } from './results';
+import { CategoryBest, Deals, Picks, Results } from './results';
 import { SubmitButton } from './submit-button';
 
 const EXAMPLES = ['립밤', '핸드크림', '노트북', '칫솔', '러닝화', '이어폰', '텀블러', '선크림'];
@@ -77,6 +77,12 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ q
             ))}
           </div>
         </nav>
+      )}
+
+      {!target && (
+        <Suspense fallback={null}>
+          <Picks />
+        </Suspense>
       )}
 
       {!target && (

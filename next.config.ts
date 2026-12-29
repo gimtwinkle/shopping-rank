@@ -1,3 +1,4 @@
+import { initOpenNextCloudflareForDev } from '@opennextjs/cloudflare';
 import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
@@ -14,5 +15,8 @@ const nextConfig: NextConfig = {
     ];
   },
 };
+
+// Gives `next dev` a local copy of the bindings in wrangler.jsonc.
+if (process.env.NODE_ENV === 'development') void initOpenNextCloudflareForDev();
 
 export default nextConfig;
