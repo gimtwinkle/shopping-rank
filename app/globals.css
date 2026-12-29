@@ -216,3 +216,35 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
 .sorter-remove { min-height: 2.75rem; padding-inline: .5rem; color: var(--muted); font-size: .78rem; font-weight: 700; cursor: pointer; }
 .handle { width: 2.75rem; min-height: 2.75rem; font-size: 1.4rem; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
 .sorter .dragging .handle { cursor: grabbing; }
+
+/* Beta: one answer */
+.beta h1 { margin: .15rem 0 1rem; font-size: clamp(1.6rem, 7.5vw, 2.35rem); font-weight: 850; letter-spacing: -.055em; }
+.beta-topic { color: #6b6b6b; font-size: .85rem; font-weight: 700; }
+.beta-topic span, .beta-label { display: inline-block; padding: .1rem .5rem; border-radius: 99px; background: #ffe9e6; color: #ac382c; font-size: .75rem; font-weight: 800; }
+.beta .card { margin-top: .75rem; }
+.beta h3 { font-weight: 800; letter-spacing: -.03em; line-height: 1.4; word-break: keep-all; overflow-wrap: anywhere; }
+.beta-body { display: grid; grid-template-columns: min(34%, 9rem) 1fr; gap: 1rem; align-items: center; }
+.beta-body h3 { font-size: 1.2rem; }
+.beta-photo { display: grid; place-items: center; width: 100%; aspect-ratio: 1; border-radius: .7rem; background: white; color: #757575; font-size: .72rem; text-align: center; word-break: keep-all; }
+.beta-price { margin-top: .35rem; }
+.beta-price strong { display: block; font-size: 1.2rem; font-weight: 850; font-variant-numeric: tabular-nums; }
+.beta-price span { display: block; color: #6b6b6b; font-size: .8rem; word-break: keep-all; }
+.beta-reason { margin-top: .9rem; font-weight: 700; letter-spacing: -.02em; word-break: keep-all; }
+.beta-pick blockquote { margin-top: .7rem; padding: .7rem .9rem; border-radius: .8rem; background: white; font-size: .92rem; line-height: 1.6; white-space: pre-line; }
+.beta-soldout { display: inline-block; margin-bottom: .3rem; padding: .15rem .55rem; border-radius: 99px; background: var(--ink); color: white; font-size: .75rem; font-weight: 800; }
+.beta-why summary { cursor: pointer; font-weight: 800; }
+.beta-why dt { margin-top: .9rem; font-size: .85rem; font-weight: 800; }
+.beta-why dd { color: #555; font-size: .88rem; line-height: 1.6; word-break: keep-all; }
+.beta-others li { display: grid; grid-template-columns: 4.5rem 1fr; gap: .85rem; align-items: start; }
+.beta-others li + li { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+.beta-others h3 { margin-top: .25rem; font-size: .95rem; }
+.beta-others .beta-price strong { font-size: 1rem; }
+.beta-others .buy { min-height: 2.75rem; }
+.beta-fits { font-size: .85rem; word-break: keep-all; }
+.beta-answers { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+.beta-answers button { min-height: 2.9rem; border: 1px solid var(--line); border-radius: .85rem; background: white; font-weight: 750; cursor: pointer; }
+.beta-answers button[aria-pressed='true'] { border-color: #ac382c; background: #ffe9e6; color: #ac382c; }
+.beta-feedback label { display: grid; gap: .35rem; margin-top: .9rem; font-size: .85rem; font-weight: 700; }
+.beta-feedback textarea { width: 100%; padding: .7rem .8rem; border: 1px solid var(--line); border-radius: .7rem; background: white; font-size: 1rem; font-weight: 400; }
+.beta-feedback .buy { width: 100%; cursor: pointer; }
+.beta .disclosure { color: #6b6b6b; }

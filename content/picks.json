@@ -1,0 +1,32 @@
+{
+  "category": "스킨/토너",
+  "channels": [
+    "올리브영",
+    "쿠팡"
+  ],
+  "dataDate": "2026-12-29",
+  "pick": {
+    "name": "라운드랩 1025 독도 토너",
+    "size": "500ml",
+    "price": 12980,
+    "store": "쿠팡",
+    "checkedOn": "2026-12-29",
+    "soldOut": false,
+    "coupangId": "1414809213?itemId=18355752168&vendorItemId=70445138100",
+    "reason": "올리브영과 쿠팡 모두에서 상위권이고, 후보 중 100ml당 가격이 가장 낮아요.",
+    "comment": ""
+  },
+  "alternatives": [
+    {
+      "label": "돈 더 쓴다면",
+      "name": "에스트라 아토베리어365 캡슐 토너",
+      "size": "300ml",
+      "price": 21200,
+      "store": "쿠팡",
+      "checkedOn": "2026-12-29",
+      "soldOut": false,
+      "coupangId": "9620769527?itemId=28729032077&vendorItemId=95637107752",
+      "fits": "가격이 더 높아도, 올리브영과 쿠팡 모두에서 상위권인 다른 토너를 찾는 분께 맞아요."
+    }
+  ]
+}

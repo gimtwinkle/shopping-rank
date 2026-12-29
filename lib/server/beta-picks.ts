@@ -1,0 +1,41 @@
+import 'server-only';
+import data from '@/content/picks.json';
+import { bindings } from './cloudflare';
+import { coupangLinks } from './popular';
+
+// content/picks.json is written by hand and holds only what the page shows.
+type Offer = { name: string; size: string; price: number; store: string; checkedOn: string; soldOut: boolean; coupangId: string };
+type BetaPicks = {
+  category: string;
+  channels: string[];
+  dataDate: string;
+  pick: Offer & { reason: string; comment: string };
+  alternatives: (Offer & { label: string; fits: string })[];
+};
+
+export const betaPicks: BetaPicks = data;
+
+/** Where to buy each product, by Coupang id: the affiliate link, or the plain page while there is none. */
+export async function buyLinks(): Promise<Record<string, string>> {
+  const ids = [betaPicks.pick, ...betaPicks.alternatives].map(({ coupangId }) => coupangId);
+  const links = await coupangLinks(ids);
+  return Object.fromEntries(ids.map(id => [id, links[id] ?? `https://www.coupang.com/vp/products/${id}`]));
+}
+
+let ready: Promise<unknown> | undefined;
+
+/** Keeps the answer, the words and the day. Nothing about who sent it. */
+export async function saveFeedback(trusted: boolean, comment: string) {
+  const { DB } = await bindings();
+  ready ??= DB.prepare(
+    'CREATE TABLE IF NOT EXISTS feedback (id INTEGER PRIMARY KEY, product TEXT NOT NULL, trusted INTEGER NOT NULL, comment TEXT NOT NULL, day TEXT NOT NULL)',
+  ).run();
+  try {
+    await ready;
+  } catch (error) {
+    ready = undefined;
+    throw error;
+  }
+  const day = new Date(Date.now() + 9 * 3_600_000).toISOString().slice(0, 10);
+  await DB.prepare('INSERT INTO feedback (product, trusted, comment, day) VALUES (?, ?, ?, ?)').bind(betaPicks.pick.name, trusted ? 1 : 0, comment, day).run();
+}

@@ -49,6 +49,25 @@ export async function listPicks(): Promise<GroupedPick[]> {
   return [...groups.values()].flat();
 }
 
+const SHOWN = 3;
+/** Searches that mean one of the kinds. */
+const KIND_OF: Record<string, string> = {
+  스킨: '토너', 스킨토너: '토너', 앰플: '세럼', 에센스: '세럼', 수분크림: '크림', 얼굴크림: '크림', 페이스크림: '크림',
+  에멀전: '로션', 에멀젼: '로션', 얼굴로션: '로션', 페이스로션: '로션', 페이스미스트: '미스트', 얼굴미스트: '미스트',
+};
+
+/** The leading picks for a search of a whole beauty kind. None for narrower searches, which they may not fit. */
+export async function picksFor(query: string): Promise<GroupedPick[]> {
+  const word = query.replace(/\s|추천|순위|인기/g, '');
+  const group = `${BEAUTY} > ${KIND_OF[word] ?? word}`;
+  try {
+    return (await listPicks()).filter(pick => pick.group === group).slice(0, SHOWN);
+  } catch (error) {
+    console.error('[picks]', error);
+    return [];
+  }
+}
+
 /** Adds to the end of its category. False when it was registered already. */
 export async function addPick({ id, query, category }: Pick) {
   const db = await database();

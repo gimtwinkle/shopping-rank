@@ -31,7 +31,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
       </section>
       <section className="card admin">
         <h2 className="market-title">순위 바꾸기</h2>
-        <p className="market-note">{groups.size ? '오른쪽 손잡이(≡)를 잡고 끌어 옮기면 바로 저장돼요. 뷰티는 종류별 3위까지만 홈에 나와요.' : '아직 등록한 상품이 없어요.'}</p>
+        <p className="market-note">{groups.size ? '오른쪽 손잡이(≡)를 잡고 끌어 옮기면 바로 저장돼요. 뷰티 상품은 ‘토너’처럼 종류를 검색하면 3위까지 추천에 나와요.' : '아직 등록한 상품이 없어요.'}</p>
         {[...groups].map(([group, picks]) => <PickSorter key={group} group={group} category={picks[0].category} initial={picks} />)}
       </section>
       <form action={logout}><button className="market-link">로그아웃</button></form>
