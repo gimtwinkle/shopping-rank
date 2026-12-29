@@ -3,6 +3,8 @@ import Form from 'next/form';
 import Link from 'next/link';
 import { CATEGORIES } from '@/lib/categories';
 import { cleanQuery } from '@/lib/query';
+import { answeredKind } from '@/lib/server/beta-picks';
+import { Answer } from './beta/answer';
 import { CategoryBest, Deals, Results } from './results';
 import { SubmitButton } from './submit-button';
 
@@ -16,6 +18,7 @@ const CATEGORY_ICONS = {
 export default async function Home({ searchParams }: { searchParams: Promise<{ q?: string | string[]; c?: string | string[]; channel?: string | string[] }> }) {
   const { q, c, channel } = await searchParams;
   const query = cleanQuery((Array.isArray(q) ? q[0] : q) ?? '');
+  const answered = answeredKind(query);
   const category = query ? undefined : CATEGORIES.find(item => String(item.id) === c);
   const market = channel === 'coupang' ? 'coupang' : 'naver';
   const target = query || category?.name;
@@ -110,7 +113,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ q
             </div>
           }
         >
-          {category ? <CategoryBest category={category} market={market} /> : <Results query={query} />}
+          {category ? <CategoryBest category={category} market={market} /> : answered ? <Answer key={answered} kind={answered} /> : <Results query={query} />}
         </Suspense>
       )}
     </>

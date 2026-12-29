@@ -3,7 +3,7 @@
 import { useState, useTransition } from 'react';
 import { sendFeedback } from './actions';
 
-export function Feedback() {
+export function Feedback({ kind }: { kind: string }) {
   const [trusted, setTrusted] = useState<boolean | null>(null);
   const [comment, setComment] = useState('');
   const [sent, setSent] = useState(false);
@@ -13,7 +13,7 @@ export function Feedback() {
   if (sent) return <section className="card beta-feedback"><p role="status">고마워요. 다음 추천에 참고할게요.</p></section>;
 
   const send = () => start(async () => {
-    const problem = await sendFeedback(trusted!, comment).catch(() => '연결이 끊겼어요. 다시 보내 주세요.');
+    const problem = await sendFeedback(kind, trusted!, comment).catch(() => '연결이 끊겼어요. 다시 보내 주세요.');
     setError(problem);
     setSent(!problem);
   });

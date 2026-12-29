@@ -1,32 +1,70 @@
 {
-  "category": "스킨/토너",
-  "channels": [
-    "올리브영",
-    "쿠팡"
-  ],
-  "dataDate": "2026-12-29",
-  "pick": {
-    "name": "라운드랩 1025 독도 토너",
-    "size": "500ml",
-    "price": 12980,
-    "store": "쿠팡",
-    "checkedOn": "2026-12-29",
-    "soldOut": false,
-    "coupangId": "1414809213?itemId=18355752168&vendorItemId=70445138100",
-    "reason": "올리브영과 쿠팡 모두에서 상위권이고, 후보 중 100ml당 가격이 가장 낮아요.",
-    "comment": ""
-  },
-  "alternatives": [
-    {
-      "label": "돈 더 쓴다면",
-      "name": "에스트라 아토베리어365 캡슐 토너",
-      "size": "300ml",
-      "price": 21200,
+  "토너": {
+    "section": "스킨케어",
+    "category": "스킨/토너",
+    "channels": [
+      "올리브영",
+      "쿠팡"
+    ],
+    "dataDate": "2026-12-29",
+    "pick": {
+      "name": "라운드랩 1025 독도 토너",
+      "size": "500ml",
+      "price": 12980,
       "store": "쿠팡",
       "checkedOn": "2026-12-29",
       "soldOut": false,
-      "coupangId": "9620769527?itemId=28729032077&vendorItemId=95637107752",
-      "fits": "가격이 더 높아도, 올리브영과 쿠팡 모두에서 상위권인 다른 토너를 찾는 분께 맞아요."
-    }
-  ]
+      "coupangId": "1414809213?itemId=18355752168&vendorItemId=70445138100",
+      "reason": "올리브영과 쿠팡 모두에서 상위권이고, 후보 중 100ml당 가격이 가장 낮아요.",
+      "comment": ""
+    },
+    "alternatives": [
+      {
+        "label": "돈 더 쓴다면",
+        "name": "에스트라 아토베리어365 캡슐 토너",
+        "size": "300ml",
+        "price": 21200,
+        "store": "쿠팡",
+        "checkedOn": "2026-12-29",
+        "soldOut": false,
+        "coupangId": "9620769527?itemId=28729032077&vendorItemId=95637107752",
+        "fits": "가격이 더 높아도, 올리브영과 쿠팡 모두에서 상위권인 다른 토너를 찾는 분께 맞아요."
+      }
+    ],
+    "note": "용량이나 기획세트만 다른 상품은 하나로 봤고, 토너패드는 뺐어요."
+  },
+  "립밤": {
+    "section": "립케어",
+    "category": "립밤",
+    "channels": [
+      "올리브영",
+      "쿠팡"
+    ],
+    "dataDate": "2026-12-29",
+    "pick": {
+      "name": "토리든 솔리드인 세라마이드 립 에센스",
+      "size": "11ml",
+      "price": 5250,
+      "store": "쿠팡",
+      "checkedOn": "2026-12-29",
+      "soldOut": false,
+      "coupangId": "6124619486?itemId=11634490003&vendorItemId=78909032915",
+      "reason": "올리브영과 쿠팡 모두에서 상위권이고, 후보 중 한 개 가격이 가장 낮아요. 스틱이 아니라 립 에센스예요.",
+      "comment": ""
+    },
+    "alternatives": [
+      {
+        "label": "색도 원한다면",
+        "name": "오브제 무드체인지 립밤",
+        "size": "내추럴 레드 3g",
+        "price": 10700,
+        "store": "쿠팡",
+        "checkedOn": "2026-12-29",
+        "soldOut": false,
+        "coupangId": "5690029804?itemId=9419516486&vendorItemId=76704468494",
+        "fits": "색이 있는 립밤을 찾는 분께 맞아요. 올리브영과 쿠팡의 컬러 립밤 인기 목록에 함께 올랐어요."
+      }
+    ],
+    "note": "개수나 향만 다른 상품은 하나로 봤고, 색이 있는 립밤은 따로 비교했어요. 입술 전용이 아닌 바세린 젤리는 뺐어요."
+  }
 }
