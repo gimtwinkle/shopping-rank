@@ -12,8 +12,8 @@ const moved = (items: Pick[], from: number, to: number) => {
   return next;
 };
 
-/** One category's picks, reordered by dragging a handle or with its arrow keys. */
-export function PickSorter({ category, initial }: { category: string; initial: Pick[] }) {
+/** One group's picks, reordered by dragging a handle or with its arrow keys. */
+export function PickSorter({ group, category, initial }: { group: string; category: string; initial: Pick[] }) {
   const [items, setItems] = useState(initial);
   const [drag, setDrag] = useState<Drag | null>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -99,7 +99,7 @@ export function PickSorter({ category, initial }: { category: string; initial: P
   if (!items.length) return null;
   return (
     <div className="sorter">
-      <h3>{category}</h3>
+      <h3>{group}</h3>
       <ol ref={list} className={drag ? 'dragging' : undefined}>
         {items.map(({ id, query }, i) => (
           <li key={id} style={shift(i)} className={drag?.from === i ? 'held' : undefined}>

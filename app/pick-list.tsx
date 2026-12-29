@@ -2,20 +2,20 @@
 
 import { useEffect, useState } from 'react';
 import type { CoupangProduct } from '@/lib/server/coupang';
-import type { Pick } from '@/lib/server/picks';
+import type { GroupedPick } from '@/lib/server/picks';
 import { GroupButtons } from './group-buttons';
 import { ProductRow } from './product-row';
 
 const STEP = 5;
 
 /** Picks whose products load five at a time, as each one costs a Coupang search. */
-export function PickList({ picks, initial }: { picks: (Pick & { rank: number })[]; initial: Record<string, CoupangProduct> }) {
+export function PickList({ picks, initial }: { picks: (GroupedPick & { rank: number })[]; initial: Record<string, CoupangProduct> }) {
   const [group, setGroup] = useState<string | null>(null);
   const [shown, setShown] = useState(STEP);
   const [products, setProducts] = useState(initial);
   const [failed, setFailed] = useState(false);
 
-  const chosen = picks.filter(({ category }) => !group || category === group);
+  const chosen = picks.filter(pick => !group || pick.group === group);
   const visible = chosen.slice(0, shown);
   const missing = visible.filter(({ id }) => !products[id]).slice(0, STEP).map(({ id }) => id).join(',');
 
@@ -38,7 +38,7 @@ export function PickList({ picks, initial }: { picks: (Pick & { rank: number })[
   return (
     <>
       <GroupButtons
-        groups={picks.map(({ category }) => category)}
+        groups={picks.map(pick => pick.group)}
         picked={group}
         onPick={name => {
           setGroup(name);
@@ -47,8 +47,8 @@ export function PickList({ picks, initial }: { picks: (Pick & { rank: number })[
         }}
       />
       <ol className="top-products">
-        {visible.map(({ id, category, rank }) => products[id] && (
-          <ProductRow key={id} rank={rank} product={products[id]} heading={category} />
+        {visible.map(({ id, group: kind, rank }) => products[id] && (
+          <ProductRow key={id} rank={rank} product={products[id]} heading={kind} />
         ))}
       </ol>
       {missing && !failed ? (
