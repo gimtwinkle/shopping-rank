@@ -2,7 +2,7 @@ import 'server-only';
 import data from '@/content/picks.json';
 import { bindings } from './cloudflare';
 import { kindOf } from './picks';
-import { coupangLinks } from './popular';
+import { coupangLinks, coupangPhoto } from './popular';
 
 // content/picks.json is written by hand and holds only what the page shows.
 type Offer = { name: string; size: string; price: number; store: string; checkedOn: string; soldOut: boolean; coupangId: string };
@@ -37,6 +37,15 @@ export async function buyLinks({ pick, alternatives }: BetaPicks): Promise<Recor
   const ids = [pick, ...alternatives].map(({ coupangId }) => coupangId);
   const links = await coupangLinks(ids);
   return Object.fromEntries(ids.map(id => [id, links[id] ?? `https://www.coupang.com/vp/products/${id}`]));
+}
+
+/**
+ * The product's photo from Coupang's API, or null when its search doesn't return that very product.
+ * Coupang's terms forbid storing it, so it is looked up when shown.
+ */
+export async function photoOf({ name, coupangId }: { name: string; coupangId: string }) {
+  const { products } = await coupangPhoto(name);
+  return products.find(({ id }) => id === coupangId.split('?')[0])?.imageUrl ?? null;
 }
 
 let ready: Promise<unknown> | undefined;

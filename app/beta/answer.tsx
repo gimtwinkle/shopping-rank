@@ -1,5 +1,6 @@
 import { connection } from 'next/server';
-import { answerFor, buyLinks } from '@/lib/server/beta-picks';
+import { Suspense } from 'react';
+import { answerFor, buyLinks, photoOf } from '@/lib/server/beta-picks';
 import { Feedback } from './feedback';
 
 const spoken = (date: string) => {
@@ -7,8 +8,18 @@ const spoken = (date: string) => {
   return `${year}년 ${month}월 ${day}일`;
 };
 
-/** Holds the photo's place. Shops' own pictures are not ours to show. */
-const Photo = () => <div className="beta-photo" role="img" aria-label="상품 사진 준비 중"><span aria-hidden>사진 준비 중</span></div>;
+type Pictured = { name: string; coupangId: string };
+
+async function Picture({ name, coupangId }: Pictured) {
+  const url = await photoOf({ name, coupangId });
+  // eslint-disable-next-line @next/next/no-img-element
+  return url && <img className="beta-photo" src={url} alt="" referrerPolicy="no-referrer" />;
+}
+
+/** Comes after the words, which don't wait for it. Its place closes when there is no photo. */
+const Photo = ({ name, coupangId }: Pictured) => (
+  <Suspense fallback={<div className="beta-photo" />}><Picture name={name} coupangId={coupangId} /></Suspense>
+);
 
 function Price({ price, size, store, checkedOn }: { price: number; size: string; store: string; checkedOn: string }) {
   return (
@@ -38,8 +49,9 @@ export async function Answer({ kind }: { kind: string }) {
   const pickCard = (
     <section className="card recommend beta-pick" key="pick">
       <h2 className="market-title">피카바이픽</h2>
+      <p className="beta-how">여러 쇼핑몰의 인기를 종합해 뽑았어요</p>
       <div className="beta-body">
-        <Photo />
+        <Photo name={pick.name} coupangId={pick.coupangId} />
         <div>
           {pick.soldOut && <span className="beta-soldout">지금 품절이에요</span>}
           <h3>{pick.name}</h3>
@@ -57,7 +69,7 @@ export async function Answer({ kind }: { kind: string }) {
       <summary>왜 이 상품인가요?</summary>
       <dl>
         <dt>어떻게 골랐나요?</dt>
-        <dd>{channels.join('과 ')}의 {category} 인기 목록에 함께 오른 상품을 추리고, 그중 두 곳에서 고르게 인기 있는 하나를 피카바이가 골랐어요. {note}</dd>
+        <dd>올리브영과 쿠팡의 {category} 인기 목록에 함께 오른 상품을 추리고, {channels.includes('네이버') ? '네이버에서 많이 찾아본 정도까지 ' : ''}종합해 하나를 뽑은 결과예요. 직접 써본 후기는 아니에요. {note}</dd>
         <dt>어디를 참고했나요?</dt>
         <dd>{channels.join(', ')}</dd>
         <dt>언제 자료인가요?</dt>
@@ -72,7 +84,7 @@ export async function Answer({ kind }: { kind: string }) {
       <ul>
         {inStock.map(item => (
           <li key={item.coupangId}>
-            <Photo />
+            <Photo name={item.name} coupangId={item.coupangId} />
             <div>
               <span className="beta-label">{item.label}</span>
               <h3>{item.name}</h3>

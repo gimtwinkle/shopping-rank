@@ -4,6 +4,7 @@ import { bestCoupang, CATEGORY_CALLS_PER_MINUTE, CoupangError, deeplinksCoupang,
 // Signed requests differ every second, so fetch caching can't help. Keep recent
 // results in this process to stay under Coupang's call limit.
 const TTL = 60 * 60_000;
+const PHOTO_CALLS_PER_MINUTE = 15;
 const MAX_ENTRIES = 200;
 type Found = { products: CoupangProduct[]; moreUrl: string | null };
 type Cache = Map<string, Found & { at: number }>;
@@ -48,6 +49,8 @@ async function search(query: string, maxCalls?: number): Promise<Found> {
 export const coupangTop = (query: string) => cached(`search:${query}`, () => search(query));
 /** Same results as coupangTop, for category pages: gives way to searches when calls run low. */
 export const coupangItem = (query: string) => cached(`search:${query}`, () => search(query, CATEGORY_CALLS_PER_MINUTE));
+/** Same results again, for photos alone: they stop first, so that purchase links never go without. */
+export const coupangPhoto = (query: string) => cached(`search:${query}`, () => search(query, PHOTO_CALLS_PER_MINUTE));
 export const coupangBest = (categoryId: number, maxCalls?: number) =>
   cached(`best:${categoryId}`, () => only(bestCoupang(categoryId, 100, maxCalls)));
 
@@ -58,7 +61,7 @@ export async function coupangLinks(ids: string[]): Promise<Record<string, string
   const now = Date.now();
   const unknown = ids.filter(id => !(links.get(id)?.until! > now));
   if (unknown.length) {
-    const found = await deeplinksCoupang(unknown, CATEGORY_CALLS_PER_MINUTE).catch((error): Record<string, string> => {
+    const found = await deeplinksCoupang(unknown).catch((error): Record<string, string> => {
       console.error('[coupang]', error instanceof Error ? error.message : error);
       return {};
     });
