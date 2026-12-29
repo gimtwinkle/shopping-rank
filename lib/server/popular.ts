@@ -1,5 +1,5 @@
 import 'server-only';
-import { bestCoupang, CATEGORY_CALLS_PER_MINUTE, CoupangError, goldboxCoupang, searchCoupang, type CoupangProduct } from './coupang';
+import { bestCoupang, CATEGORY_CALLS_PER_MINUTE, CoupangError, deeplinkCoupang, goldboxCoupang, searchCoupang, type CoupangProduct } from './coupang';
 
 // Signed requests differ every second, so fetch caching can't help. Keep recent
 // results in this process to stay under Coupang's call limit.
@@ -50,6 +50,13 @@ export const coupangTop = (query: string) => cached(`search:${query}`, () => sea
 export const coupangItem = (query: string) => cached(`search:${query}`, () => search(query, CATEGORY_CALLS_PER_MINUTE));
 export const coupangBest = (categoryId: number, maxCalls?: number) =>
   cached(`best:${categoryId}`, () => only(bestCoupang(categoryId, 100, maxCalls)));
+
+/** An affiliate link to a product the searches don't return, or a plain one if Coupang gives none. */
+export async function coupangLink(id: string) {
+  const address = `https://www.coupang.com/vp/products/${id}`;
+  const { moreUrl } = await cached(`link:${id}`, async () => ({ products: [], moreUrl: await deeplinkCoupang(address) }));
+  return moreUrl ?? address;
+}
 
 /** Options of one product share an id; keep the highest-placed one. */
 export function uniqueProducts(products: CoupangProduct[], limit: number) {

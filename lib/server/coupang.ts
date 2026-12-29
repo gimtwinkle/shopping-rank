@@ -1,8 +1,8 @@
 import 'server-only';
 import { createHmac } from 'node:crypto';
 
-// Coupang Partners product search. Returned URLs are affiliate links.
-const PRODUCTS_PATH = '/v2/providers/affiliate_open_api/apis/openapi/v1/products';
+// Coupang Partners API. Returned URLs are affiliate links.
+const API_PATH = '/v2/providers/affiliate_open_api/apis/openapi/v1';
 
 export type CoupangProduct = {
   id: string;
@@ -57,7 +57,8 @@ const MAX_CALLS_PER_MINUTE = 45;
 export const CATEGORY_CALLS_PER_MINUTE = 30;
 let calls: number[] = [];
 
-async function request(path: string, params: Record<string, string>, maxCalls = MAX_CALLS_PER_MINUTE): Promise<unknown> {
+/** Asks for products, or posts `body` when given one. */
+async function request(path: string, params: Record<string, string>, maxCalls = MAX_CALLS_PER_MINUTE, body?: object): Promise<unknown> {
   const accessKey = process.env.COUPANG_ACCESS_KEY?.trim();
   const secretKey = process.env.COUPANG_SECRET_KEY?.trim();
   if (!accessKey || !secretKey) throw new CoupangError('쿠팡 파트너스 API 키가 없어요.');
@@ -67,17 +68,23 @@ async function request(path: string, params: Record<string, string>, maxCalls = 
   if (calls.length >= maxCalls) throw new CoupangError('지금 찾는 사람이 많아요. 잠시 후 다시 해 주세요.');
   calls.push(now);
 
-  const url = new URL(PRODUCTS_PATH + path, 'https://api-gateway.coupang.com');
-  for (const [name, value] of Object.entries({ imageSize: IMAGE_SIZE, ...params })) url.searchParams.set(name, value);
+  const method = body ? 'POST' : 'GET';
+  const url = new URL(API_PATH + path, 'https://api-gateway.coupang.com');
+  for (const [name, value] of Object.entries(params)) url.searchParams.set(name, value);
   const timestamp = new Date().toISOString().slice(2, 19).replace(/[-:]/g, '') + 'Z';
   const signature = createHmac('sha256', secretKey)
-    .update(`${timestamp}GET${url.pathname}${url.search.slice(1)}`)
+    .update(`${timestamp}${method}${url.pathname}${url.search.slice(1)}`)
     .digest('hex');
 
   let response: Response;
   try {
     response = await fetch(url, {
-      headers: { Authorization: `CEA algorithm=HmacSHA256, access-key=${accessKey}, signed-date=${timestamp}, signature=${signature}` },
+      method,
+      headers: {
+        Authorization: `CEA algorithm=HmacSHA256, access-key=${accessKey}, signed-date=${timestamp}, signature=${signature}`,
+        ...(body && { 'Content-Type': 'application/json' }),
+      },
+      body: body && JSON.stringify(body),
       cache: 'no-store',
       redirect: 'manual', // Workers don't support 'error'; a redirect still fails the ok check.
       signal: AbortSignal.timeout(10_000),
@@ -121,17 +128,25 @@ function parseProducts(rows: unknown): CoupangProduct[] {
 export async function searchCoupang(keyword: string, limit = 5, maxCalls?: number) {
   const query = keyword.trim().slice(0, 100);
   if (!query) throw new CoupangError('검색어가 비어 있어요.');
-  const data = await request('/search', { keyword: query, limit: String(limit) }, maxCalls);
+  const data = await request('/products/search', { imageSize: IMAGE_SIZE, keyword: query, limit: String(limit) }, maxCalls);
   const { productData, landingUrl } = isRecord(data) ? data : {};
   return { products: parseProducts(productData), moreUrl: coupangUrl(landingUrl) };
 }
 
+/** Turns a coupang.com address into an affiliate link. */
+export async function deeplinkCoupang(address: string) {
+  const data = await request('/deeplink', {}, undefined, { coupangUrls: [address] });
+  const link = Array.isArray(data) && isRecord(data[0]) ? coupangUrl(data[0].shortenUrl) ?? coupangUrl(data[0].landingUrl) : null;
+  if (!link) throw new CoupangError('쿠팡이 파트너스 링크를 주지 않았어요.');
+  return link;
+}
+
 /** Today's deals, replaced every morning at 7:30 in Korea. */
 export async function goldboxCoupang(): Promise<CoupangProduct[]> {
-  return parseProducts(await request('/goldbox', {}));
+  return parseProducts(await request('/products/goldbox', { imageSize: IMAGE_SIZE }));
 }
 
 /** Best products of a whole category. The API cannot narrow this by keyword. */
 export async function bestCoupang(categoryId: number, limit = 100, maxCalls?: number): Promise<CoupangProduct[]> {
-  return parseProducts(await request(`/bestcategories/${categoryId}`, { limit: String(limit) }, maxCalls));
+  return parseProducts(await request(`/products/bestcategories/${categoryId}`, { imageSize: IMAGE_SIZE, limit: String(limit) }, maxCalls));
 }

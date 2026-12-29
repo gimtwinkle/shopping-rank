@@ -272,16 +272,15 @@ async function preferBest(
 
 /** Where the numbers stand: the brand among this item's clicks, and the product in Coupang's best list. */
 function Places({ path, naver, best, product, children }: { path: string | null; naver: number; best: Best | null; product: CoupangProduct; children?: ReactNode }) {
-  const places = best?.places.get(product.id) ?? [];
   // Coupang gives no smaller categories, so count the searched goods within its list.
-  const counted = places.find(({ among, of }) => among > 0 && of > 1);
-  if (!path && !places.length && !children) return null;
+  const counted = best?.places.get(product.id)?.find(({ among }) => among > 0);
+  if (!path && !counted && !children) return null;
   return (
     <p className="places">
       {path && <span>네이버 {path} {naver}위</span>}
-      {places.map(({ category, rank }) => <span key={category.id} className="best">쿠팡 {category.name} 베스트 {rank}위</span>)}
-      {counted && <span className="best">{counted.category.name} {best!.item} {counted.of}개 중 {counted.among}위</span>}
-      {!places.length && children}
+      {counted
+        ? <span className="best">쿠팡 {counted.category.name} &gt; {best!.item} {counted.among}위</span>
+        : children}
     </p>
   );
 }
@@ -290,7 +289,7 @@ function Places({ path, naver, best, product, children }: { path: string | null;
 const pathOf = (popular: Popular, query: string) =>
   popular.status !== 'ok' || popular.byName ? null : [popular.category, popular.basis?.item ?? query].filter(Boolean).join(' > ');
 
-const BEST_NOTE = '쿠팡 베스트 순위는 쿠팡 파트너스가 주는 베스트 목록의 순서이고, 물건별 순위는 그 목록 안에서 세었어요. 판매량 순위는 아니에요.';
+const BEST_NOTE = '쿠팡 베스트 순위는 쿠팡 파트너스가 주는 카테고리 베스트 목록에서 같은 물건끼리 피카바이가 순서대로 센 거예요. 쿠팡이 정한 소분류 순위나 판매량 순위는 아니에요.';
 
 export function CategoryBest({ category, market }: { category: Category; market: 'coupang' | 'naver' }) {
   return (
@@ -377,7 +376,7 @@ async function CoupangList({ query, products, note, popular, best }: { query: st
   return (
     <>
       <h2 className="market-title">쿠팡 베스트에 있는 {query}</h2>
-      <p className="market-note rank-note">쿠팡 카테고리 베스트 상품 중 {query} {found.length}개를 찾았어요.</p>
+      <p className="market-note rank-note">쿠팡 카테고리 베스트 상품 중 {query} {found.length}개를 순위대로 보여드려요.</p>
       <MoreList step={10}>
         {found.map(product => (
           <ProductRow key={product.id} product={product} places={<Places path={null} naver={0} best={places} product={product} />} />
