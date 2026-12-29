@@ -3,7 +3,7 @@ import type { CoupangProduct } from '@/lib/server/coupang';
 
 export const won = (n: number) => `${n.toLocaleString('ko-KR')}원`;
 
-export function ProductRow({ rank, product, heading, score, hideRocket, places }: { rank?: number | '↑'; product: CoupangProduct; heading?: ReactNode; score?: number; hideRocket?: boolean; places?: ReactNode }) {
+export function ProductRow({ rank, product, heading, score, hideRocket, places, action }: { rank?: number | '↑'; product: CoupangProduct; heading?: ReactNode; score?: number; hideRocket?: boolean; places?: ReactNode; action?: ReactNode }) {
   return (
     <li>
       {rank !== undefined && <b>{rank}</b>}
@@ -27,6 +27,7 @@ export function ProductRow({ rank, product, heading, score, hideRocket, places }
             쿠팡에서 구매하기 ↗
           </a>
         )}
+        {action}
       </div>
     </li>
   );

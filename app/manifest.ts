@@ -10,6 +10,8 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: '/',
     scope: '/',
     display: 'standalone',
+    // Lists 피카바이 in Android's share menu once installed. iPhones don't support this.
+    share_target: { action: '/admin/add', method: 'GET', params: { title: 'title', text: 'text', url: 'url' } },
     background_color: '#FB5561',
     theme_color: '#FFFFFF',
     icons: [
