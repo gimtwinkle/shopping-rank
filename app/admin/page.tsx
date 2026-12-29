@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { isAdmin } from '@/lib/server/admin';
-import { listPicks, type Pick } from '@/lib/server/picks';
+import { listPicks, type GroupedPick } from '@/lib/server/picks';
 import { logout } from './actions';
 import { LoginForm } from './forms';
 import { PickSorter } from './pick-sorter';
@@ -8,15 +8,15 @@ import { PickSorter } from './pick-sorter';
 export const metadata: Metadata = { title: '피카바이 관리' };
 
 const DONE: Record<string, string> = {
-  added: '등록했어요. 그 카테고리의 맨 아래에 들어갔어요.',
+  added: '등록했어요. 그 분류의 맨 아래에 들어갔어요.',
   exists: '이미 등록된 상품이에요.',
 };
 
 export default async function Admin({ searchParams }: { searchParams: Promise<{ done?: string | string[] }> }) {
   if (!(await isAdmin())) return <LoginForm />;
   const { done } = await searchParams;
-  const categories = new Map<string, Pick[]>();
-  for (const pick of await listPicks()) categories.set(pick.category, [...(categories.get(pick.category) ?? []), pick]);
+  const groups = new Map<string, GroupedPick[]>();
+  for (const pick of await listPicks()) groups.set(pick.group, [...(groups.get(pick.group) ?? []), pick]);
 
   return (
     <>
@@ -31,8 +31,8 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
       </section>
       <section className="card admin">
         <h2 className="market-title">순위 바꾸기</h2>
-        <p className="market-note">{categories.size ? '오른쪽 손잡이(≡)를 잡고 끌어 옮기면 바로 저장돼요.' : '아직 등록한 상품이 없어요.'}</p>
-        {[...categories].map(([category, picks]) => <PickSorter key={category} category={category} initial={picks} />)}
+        <p className="market-note">{groups.size ? '오른쪽 손잡이(≡)를 잡고 끌어 옮기면 바로 저장돼요. 뷰티는 종류별 3위까지만 홈에 나와요.' : '아직 등록한 상품이 없어요.'}</p>
+        {[...groups].map(([group, picks]) => <PickSorter key={group} group={group} category={picks[0].category} initial={picks} />)}
       </section>
       <form action={logout}><button className="market-link">로그아웃</button></form>
     </>

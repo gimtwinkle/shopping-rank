@@ -133,12 +133,18 @@ export async function searchCoupang(keyword: string, limit = 5, maxCalls?: numbe
   return { products: parseProducts(productData), moreUrl: coupangUrl(landingUrl) };
 }
 
-/** Turns a coupang.com address into an affiliate link. */
-export async function deeplinkCoupang(address: string) {
-  const data = await request('/deeplink', {}, undefined, { coupangUrls: [address] });
-  const link = Array.isArray(data) && isRecord(data[0]) ? coupangUrl(data[0].shortenUrl) ?? coupangUrl(data[0].landingUrl) : null;
-  if (!link) throw new CoupangError('쿠팡이 파트너스 링크를 주지 않았어요.');
-  return link;
+/** Affiliate short links by product id. On a phone they open the Coupang app. Ids Coupang gives no link for are left out. */
+export async function deeplinksCoupang(ids: string[], maxCalls?: number): Promise<Record<string, string>> {
+  const coupangUrls = ids.map(id => `https://www.coupang.com/vp/products/${id}`);
+  const data = await request('/deeplink', {}, maxCalls, { coupangUrls });
+  if (!Array.isArray(data)) throw new CoupangError('쿠팡 API 응답 형식이 올바르지 않아요.');
+  return Object.fromEntries(
+    data.filter(isRecord).flatMap(row => {
+      const id = text(row.originalUrl)?.match(/\/products\/(\d+)/)?.[1];
+      const link = coupangUrl(row.shortenUrl) ?? coupangUrl(row.landingUrl);
+      return id && link ? [[id, link]] : [];
+    }),
+  );
 }
 
 /** Today's deals, replaced every morning at 7:30 in Korea. */

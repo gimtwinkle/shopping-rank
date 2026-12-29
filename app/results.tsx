@@ -81,6 +81,9 @@ async function BrandLinks({ query, unlisted }: { query: string; unlisted: Unlist
   );
 }
 
+/** Beauty is ranked by kind, so each kind shows only its leading picks. */
+const MAX_PER_KIND = 3;
+
 /** Products the admin registered, in the admin's order. Hidden without any, or when they can't be loaded. */
 export async function Picks() {
   const [listed, admin] = await Promise.all([
@@ -92,16 +95,18 @@ export async function Picks() {
   ]);
   if (!listed.length) return null;
   const counts = new Map<string, number>();
-  const picks = listed.map(pick => {
-    const rank = (counts.get(pick.category) ?? 0) + 1;
-    counts.set(pick.category, rank);
-    return { ...pick, rank };
-  });
+  const picks = listed
+    .map(pick => {
+      const rank = (counts.get(pick.group) ?? 0) + 1;
+      counts.set(pick.group, rank);
+      return { ...pick, rank };
+    })
+    .filter(({ rank, group, category }) => group === category || rank <= MAX_PER_KIND);
   return (
     <section className="card">
       <h2 className="market-title">피카바이 픽</h2>
       <p className="market-note rank-note">피카바이가 직접 고르고 순위를 정했어요. 판매량 순위는 아니에요.</p>
-      <PickList picks={picks} initial={await pickProducts(listed.slice(0, 5))} />
+      <PickList picks={picks} initial={await pickProducts(picks.slice(0, 5))} />
       {admin && <Link className="market-link" href="/admin" prefetch={false}>순위 바꾸기</Link>}
       <p className="disclosure">{DISCLOSURE}</p>
     </section>

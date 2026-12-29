@@ -1,5 +1,5 @@
 import 'server-only';
-import { bestCoupang, CATEGORY_CALLS_PER_MINUTE, CoupangError, deeplinkCoupang, goldboxCoupang, searchCoupang, type CoupangProduct } from './coupang';
+import { bestCoupang, CATEGORY_CALLS_PER_MINUTE, CoupangError, deeplinksCoupang, goldboxCoupang, searchCoupang, type CoupangProduct } from './coupang';
 
 // Signed requests differ every second, so fetch caching can't help. Keep recent
 // results in this process to stay under Coupang's call limit.
@@ -51,11 +51,24 @@ export const coupangItem = (query: string) => cached(`search:${query}`, () => se
 export const coupangBest = (categoryId: number, maxCalls?: number) =>
   cached(`best:${categoryId}`, () => only(bestCoupang(categoryId, 100, maxCalls)));
 
-/** An affiliate link to a product the searches don't return, or a plain one if Coupang gives none. */
-export async function coupangLink(id: string) {
-  const address = `https://www.coupang.com/vp/products/${id}`;
-  const { moreUrl } = await cached(`link:${id}`, async () => ({ products: [], moreUrl: await deeplinkCoupang(address) }));
-  return moreUrl ?? address;
+const links = new Map<string, { until: number; url: string | null }>();
+
+/** Links that open the Coupang app on a phone, by product id. Ids without one are left out. */
+export async function coupangLinks(ids: string[]): Promise<Record<string, string>> {
+  const now = Date.now();
+  const unknown = ids.filter(id => !(links.get(id)?.until! > now));
+  if (unknown.length) {
+    const found = await deeplinksCoupang(unknown, CATEGORY_CALLS_PER_MINUTE).catch((error): Record<string, string> => {
+      console.error('[coupang]', error instanceof Error ? error.message : error);
+      return {};
+    });
+    // Ask again soon for the missing ones, but not on every visit.
+    for (const id of unknown) links.set(id, { until: now + (found[id] ? TTL : TTL / 12), url: found[id] ?? null });
+  }
+  return Object.fromEntries(ids.flatMap(id => {
+    const url = links.get(id)?.url;
+    return url ? [[id, url]] : [];
+  }));
 }
 
 /** Options of one product share an id; keep the highest-placed one. */
