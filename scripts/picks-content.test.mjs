@@ -3,7 +3,8 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 const file = readFileSync(new URL('../content/picks.json', import.meta.url), 'utf8');
-const answers = Object.values(JSON.parse(file));
+const kinds = JSON.parse(file);
+const answers = Object.values(kinds);
 
 test('picks.json carries no rank or score', () => {
   assert.doesNotMatch(file, /rank|score|weight|순위|점수|총점|\d+\s*위/i);
@@ -26,4 +27,10 @@ test('every product has a price with its date, and there are at most two alterna
     assert.equal(typeof item.soldOut, 'boolean');
     assert.match(item.coupangId, /^\d+\?itemId=\d+&vendorItemId=\d+$/);
   }
+});
+
+test('no search word means two kinds', () => {
+  const words = Object.entries(kinds).flatMap(([kind, { words = [] }]) => [kind, ...words]);
+  assert.equal(new Set(words).size, words.length);
+  assert.ok(words.every(word => !/\s/.test(word)));
 });

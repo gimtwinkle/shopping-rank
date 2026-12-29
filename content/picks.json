@@ -28,7 +28,7 @@
         "checkedOn": "2026-12-29",
         "soldOut": false,
         "coupangId": "9620769527?itemId=28729032077&vendorItemId=95637107752",
-        "fits": "가격이 더 높아도, 올리브영과 쿠팡 모두에서 상위권인 다른 토너를 찾는 분께 맞아요."
+        "fits": "가격이 더 높아도 다른 토너를 찾는 분께 맞아요. 올리브영과 쿠팡 인기 목록에 함께 올랐어요."
       }
     ],
     "note": "용량이나 기획세트만 다른 상품은 하나로 봤고, 토너패드는 뺐어요."
@@ -66,5 +66,1048 @@
       }
     ],
     "note": "개수나 향만 다른 상품은 하나로 봤고, 색이 있는 립밤은 따로 비교했어요. 입술 전용이 아닌 바세린 젤리는 뺐어요."
+  },
+  "세럼": {
+    "section": "스킨케어",
+    "category": "세럼",
+    "channels": [
+      "올리브영",
+      "쿠팡"
+    ],
+    "dataDate": "2026-12-29",
+    "pick": {
+      "name": "웰라쥬 리얼 히알루로닉 블루 앰플",
+      "size": "100ml",
+      "price": 15810,
+      "store": "쿠팡",
+      "checkedOn": "2026-12-29",
+      "soldOut": false,
+      "coupangId": "6146620481?itemId=21287117540&vendorItemId=79107118397",
+      "reason": "올리브영과 쿠팡 모두에서 상위권이에요. 후보 중 100ml당 가격도 가장 낮아요.",
+      "comment": ""
+    },
+    "alternatives": [
+      {
+        "label": "용량까지 비교한다면",
+        "name": "셀리맥스 더 비타 A 레티날 샷 타이트닝 부스터",
+        "size": "15ml",
+        "price": 14610,
+        "store": "쿠팡",
+        "checkedOn": "2026-12-29",
+        "soldOut": false,
+        "coupangId": "8302099604?itemId=23951182951&vendorItemId=90972880715",
+        "fits": "가격과 용량이 다른 상품과 견주어 보고 싶은 분께 맞아요. 올리브영과 쿠팡 모두에서 상위권이에요."
+      }
+    ],
+    "note": "용량, 색, 기획세트만 다른 상품은 하나로 봤어요."
+  },
+  "크림": {
+    "section": "스킨케어",
+    "category": "크림",
+    "channels": [
+      "올리브영",
+      "쿠팡"
+    ],
+    "dataDate": "2026-12-29",
+    "pick": {
+      "name": "라로슈포제 시카플라스트 밤 B5+",
+      "size": "40ml",
+      "price": 24300,
+      "store": "쿠팡",
+      "checkedOn": "2026-12-29",
+      "soldOut": false,
+      "coupangId": "9053141046?itemId=22048953474&vendorItemId=83358381384",
+      "reason": "올리브영과 쿠팡 모두에서 상위권이에요.",
+      "comment": ""
+    },
+    "alternatives": [
+      {
+        "label": "값을 아끼고 싶다면",
+        "name": "에스트라 아토베리어365 하이드로 수딩크림",
+        "size": "80ml",
+        "price": 20550,
+        "store": "쿠팡",
+        "checkedOn": "2026-12-29",
+        "soldOut": false,
+        "coupangId": "9648097024?itemId=28834917369&vendorItemId=95769278925",
+        "fits": "가격이 더 낮은 상품을 찾는 분께 맞아요. 올리브영과 쿠팡 모두에서 상위권이에요."
+      }
+    ],
+    "note": "용량, 색, 기획세트만 다른 상품은 하나로 봤어요."
+  },
+  "로션": {
+    "section": "스킨케어",
+    "category": "로션",
+    "channels": [
+      "올리브영",
+      "쿠팡"
+    ],
+    "dataDate": "2026-12-29",
+    "pick": {
+      "name": "피지오겔 데일리 모이스쳐 테라피 페이셜 로션",
+      "size": "200ml",
+      "price": 19870,
+      "store": "쿠팡",
+      "checkedOn": "2026-12-29",
+      "soldOut": false,
+      "coupangId": "7169787373?itemId=24905247502&vendorItemId=3001313444",
+      "reason": "올리브영과 쿠팡 인기 목록에 함께 올랐어요.",
+      "comment": ""
+    },
+    "alternatives": [],
+    "note": "용량, 색, 기획세트만 다른 상품은 하나로 봤어요."
+  },
+  "미스트": {
+    "section": "스킨케어",
+    "category": "미스트",
+    "channels": [
+      "올리브영",
+      "쿠팡"
+    ],
+    "dataDate": "2026-12-29",
+    "pick": {
+      "name": "아벤느 오 떼르말 미스트",
+      "size": "150ml + 50ml",
+      "price": 16500,
+      "store": "쿠팡",
+      "checkedOn": "2026-12-29",
+      "soldOut": false,
+      "coupangId": "9816067594?itemId=24948836012&vendorItemId=74566698215",
+      "reason": "올리브영과 쿠팡 모두에서 상위권이에요.",
+      "comment": ""
+    },
+    "alternatives": [],
+    "note": "용량, 색, 기획세트만 다른 상품은 하나로 봤어요."
+  },
+  "틴트": {
+    "section": "메이크업",
+    "words": [
+      "립틴트"
+    ],
+    "category": "틴트",
+    "channels": [
+      "올리브영",
+      "쿠팡"
+    ],
+    "dataDate": "2026-12-29",
+    "pick": {
+      "name": "롬앤 더 쥬시 래스팅 틴트",
+      "size": "04 피그피그",
+      "price": 7090,
+      "store": "쿠팡",
+      "checkedOn": "2026-12-29",
+      "soldOut": false,
+      "coupangId": "7615592402?itemId=24627503204&vendorItemId=91822756190",
+      "reason": "올리브영과 쿠팡 모두에서 상위권이에요. 색은 여러 가지라 살 때 골라 주세요.",
+      "comment": ""
+    },
+    "alternatives": [
+      {
+        "label": "비슷한 값에서 고른다면",
+        "name": "페리페라 무드 글로이 틴트",
+        "size": "009 맘찍로즈 4g",
+        "price": 7900,
+        "store": "쿠팡",
+        "checkedOn": "2026-12-29",
+        "soldOut": false,
+        "coupangId": "9422863245?itemId=27738704306&vendorItemId=94789260999",
+        "fits": "가격이 비슷한 다른 상품을 찾는 분께 맞아요. 올리브영과 쿠팡 인기 목록에 함께 올랐어요."
+      },
+      {
+        "label": "돈 더 쓴다면",
+        "name": "3CE 레이지 팝 립 스테인",
+        "size": "러즈틱 4.5g",
+        "price": 13300,
+        "store": "쿠팡",
+        "checkedOn": "2026-12-29",
+        "soldOut": false,
+        "coupangId": "9672117726?itemId=28919249207&vendorItemId=95850907797",
+        "fits": "가격이 더 높아도 다른 상품을 찾는 분께 맞아요. 올리브영과 쿠팡 인기 목록에 함께 올랐어요."
+      }
+    ],
+    "note": "용량, 색, 기획세트만 다른 상품은 하나로 봤어요."
+  },
+  "립라이너": {
+    "section": "메이크업",
+    "words": [
+      "립펜슬"
+    ],
+    "category": "립라이너",
+    "channels": [
+      "올리브영",
+      "쿠팡"
+    ],
+    "dataDate": "2026-12-29",
+    "pick": {
+      "name": "노노어 오버 듀 립펜슬",
+      "size": "008 타프타 피치 더스트",
+      "price": 14270,
+      "store": "쿠팡",
+      "checkedOn": "2026-12-29",
+      "soldOut": false,
+      "coupangId": "8068228644?itemId=25348712770&vendorItemId=92375133792",
+      "reason": "올리브영과 쿠팡 인기 목록에 함께 올랐어요. 색은 여러 가지라 살 때 골라 주세요.",
+      "comment": ""
+    },
+    "alternatives": [],
+    "note": "용량, 색, 기획세트만 다른 상품은 하나로 봤어요."
+  },
+  "쿠션": {
+    "section": "메이크업",
+    "words": [
+      "쿠션팩트",
+      "쿠션파운데이션"
+    ],
+    "category": "쿠션",
+    "channels": [
+      "올리브영",
+      "쿠팡"
+    ],
+    "dataDate": "2026-12-29",
+    "pick": {
+      "name": "정샘물 에센셜 스킨 누더 쿠션",
+      "size": "페어라이트 14g",
+      "price": 19900,
+      "store": "쿠팡",
+      "checkedOn": "2026-12-29",
+      "soldOut": false,
+      "coupangId": "319899379?itemId=24366522642&vendorItemId=95438820313",
+      "reason": "올리브영과 쿠팡 모두에서 상위권이에요. 색은 여러 가지라 살 때 골라 주세요.",
+      "comment": ""
+    },
+    "alternatives": [
+      {
+        "label": "돈 더 쓴다면",
+        "name": "에스쁘아 비벨벳 커버 쿠션",
+        "size": "21호 아이보리 13g",
+        "price": 23250,
+        "store": "쿠팡",
+        "checkedOn": "2026-12-29",
+        "soldOut": false,
+        "coupangId": "9302781585?itemId=27559256105&vendorItemId=91855342559",
+        "fits": "가격이 더 높아도 다른 상품을 찾는 분께 맞아요. 올리브영과 쿠팡 인기 목록에 함께 올랐어요."
+      }
+    ],
+    "note": "용량, 색, 기획세트만 다른 상품은 하나로 봤어요."
+  },
+  "파운데이션": {
+    "section": "메이크업",
+    "words": [
+      "파데",
+      "리퀴드파운데이션"
+    ],
+    "category": "파운데이션",
+    "channels": [
+      "올리브영",
+      "쿠팡"
+    ],
+    "dataDate": "2026-12-29",
+    "pick": {
+      "name": "어바웃톤 스킨 레이어 핏 파운데이션",
+      "size": "22 아이보리 30ml",
+      "price": 18350,
+      "store": "쿠팡",
+      "checkedOn": "2026-12-29",
+      "soldOut": false,
+      "coupangId": "8359661212?itemId=24144429788&vendorItemId=91177934686",
+      "reason": "올리브영과 쿠팡 모두에서 상위권이에요. 색은 여러 가지라 살 때 골라 주세요.",
+      "comment": ""
+    },
+    "alternatives": [
+      {
+        "label": "돈 더 쓴다면",
+        "name": "헤라 실키 스테이 24아워 롱웨어 파운데이션",
+        "size": "21N1 바닐라 30g",
+        "price": 58900,
+        "store": "쿠팡",
+        "checkedOn": "2026-12-29",
+        "soldOut": false,
+        "coupangId": "7180745785?itemId=16177800481&vendorItemId=87648495864",
+        "fits": "가격이 더 높아도 다른 상품을 찾는 분께 맞아요. 올리브영과 쿠팡 인기 목록에 함께 올랐어요."
+      }
+    ],
+    "note": "용량, 색, 기획세트만 다른 상품은 하나로 봤어요."
+  },
+  "컨실러": {
+    "section": "메이크업",
+    "category": "컨실러",
+    "channels": [
+      "올리브영",
+      "쿠팡"
+    ],
+    "dataDate": "2026-12-29",
+    "pick": {
+      "name": "루나 롱래스팅 팁 컨실러 커버핏 EX",
+      "size": "21N 7.5g",
+      "price": 9770,
+      "store": "쿠팡",
+      "checkedOn": "2026-12-29",
+      "soldOut": false,
+      "coupangId": "186670?itemId=27967225353&vendorItemId=94925172384",
+      "reason": "올리브영과 쿠팡 모두에서 상위권이에요. 색은 여러 가지라 살 때 골라 주세요.",
+      "comment": ""
+    },
+    "alternatives": [
+      {
+        "label": "비슷한 값에서 고른다면",
+        "name": "더샘 커버 퍼펙션 트리플 팟 컨실러",
+        "size": "01 코렉트베이지 13.5g",
+        "price": 10800,
+        "store": "쿠팡",
+        "checkedOn": "2026-12-29",
+        "soldOut": false,
+        "coupangId": "9182531916?itemId=19457485996&vendorItemId=84632336173",
+        "fits": "가격이 비슷한 다른 상품을 찾는 분께 맞아요. 올리브영과 쿠팡 모두에서 상위권이에요."
+      },
+      {
+        "label": "값을 아끼고 싶다면",
+        "name": "더샘 커버 퍼펙션 팁 컨실러",
+        "size": "브라이트너 6.5g",
+        "price": 5200,
+        "store": "쿠팡",
+        "checkedOn": "2026-12-29",
+        "soldOut": false,
+        "coupangId": "8989758124?itemId=26331341819&vendorItemId=93308598965",
+        "fits": "가격이 더 낮은 상품을 찾는 분께 맞아요. 올리브영과 쿠팡 인기 목록에 함께 올랐어요."
+      }
+    ],
+    "note": "용량, 색, 기획세트만 다른 상품은 하나로 봤어요."
+  },
+  "파우더": {
+    "section": "메이크업",
+    "words": [
+      "파우더팩트",
+      "노세범파우더",
+      "메이크업파우더"
+    ],
+    "category": "파우더",
+    "channels": [
+      "올리브영",
+      "쿠팡"
+    ],
+    "dataDate": "2026-12-29",
+    "pick": {
+      "name": "바닐라코 프라임 프라이머 피니쉬 파우더",
+      "size": "투명",
+      "price": 13720,
+      "store": "쿠팡",
+      "checkedOn": "2026-12-29",
+      "soldOut": false,
+      "coupangId": "8413817712?itemId=24297740403&vendorItemId=95003993949",
+      "reason": "올리브영과 쿠팡 인기 목록에 함께 올랐어요. 후보 중 100g당 가격도 가장 낮아요.",
+      "comment": ""
+    },
+    "alternatives": [
+      {
+        "label": "용량까지 비교한다면",
+        "name": "어바웃톤 블러 파우더 팩트",
+        "size": "1.5 쿨페어 9g",
+        "price": 10500,
+        "store": "쿠팡",
+        "checkedOn": "2026-12-29",
+        "soldOut": false,
+        "coupangId": "6144566515?itemId=22636797831&vendorItemId=89677814282",
+        "fits": "가격과 용량이 다른 상품과 견주어 보고 싶은 분께 맞아요. 올리브영과 쿠팡 모두에서 상위권이에요."
+      }
+    ],
+    "note": "용량, 색, 기획세트만 다른 상품은 하나로 봤어요."
+  },
+  "픽서": {
+    "section": "메이크업",
+    "words": [
+      "메이크업픽서",
+      "세팅스프레이",
+      "메이크업세팅스프레이"
+    ],
+    "category": "픽서",
+    "channels": [
+      "올리브영",
+      "쿠팡"
+    ],
+    "dataDate": "2026-12-29",
+    "pick": {
+      "name": "쏘내추럴 올 데이 타이트 메이크업 세팅 픽서",
+      "size": "100ml",
+      "price": 16800,
+      "store": "쿠팡",
+      "checkedOn": "2026-12-29",
+      "soldOut": false,
+      "coupangId": "8771829083?itemId=28088146522&vendorItemId=71289058046",
+      "reason": "올리브영과 쿠팡 모두에서 상위권이에요.",
+      "comment": ""
+    },
+    "alternatives": [],
+    "note": "용량, 색, 기획세트만 다른 상품은 하나로 봤어요."
+  },
+  "아이라이너": {
+    "section": "메이크업",
+    "category": "아이라이너",
+    "channels": [
+      "올리브영",
+      "쿠팡"
+    ],
+    "dataDate": "2026-12-29",
+    "pick": {
+      "name": "삐아 라스트 오토 젤 아이라이너",
+      "size": "20 모브번 0.3g",
+      "price": 7100,
+      "store": "쿠팡",
+      "checkedOn": "2026-12-29",
+      "soldOut": false,
+      "coupangId": "7243674728?itemId=23108258857&vendorItemId=90141526397",
+      "reason": "올리브영과 쿠팡 인기 목록에 함께 올랐어요. 색은 여러 가지라 살 때 골라 주세요.",
+      "comment": ""
+    },
+    "alternatives": [
+      {
+        "label": "돈 더 쓴다면",
+        "name": "키스미 히로인메이크 스무스 리퀴드 아이라이너 슈퍼 킵",
+        "size": "01 딥블랙 0.4ml",
+        "price": 12120,
+        "store": "쿠팡",
+        "checkedOn": "2026-12-29",
+        "soldOut": false,
+        "coupangId": "1067325925?itemId=4028318&vendorItemId=3004833329",
+        "fits": "가격이 더 높아도 다른 상품을 찾는 분께 맞아요. 올리브영과 쿠팡 모두에서 상위권이에요."
+      },
+      {
+        "label": "비슷한 값에서 고른다면",
+        "name": "클리오 샤프 쏘 심플 워터프루프 펜슬 라이너",
+        "size": "4호 다크브라운 0.14g",
+        "price": 7200,
+        "store": "쿠팡",
+        "checkedOn": "2026-12-29",
+        "soldOut": false,
+        "coupangId": "20954669?itemId=23574025440&vendorItemId=95786870647",
+        "fits": "가격이 비슷한 다른 상품을 찾는 분께 맞아요. 올리브영과 쿠팡 인기 목록에 함께 올랐어요."
+      }
+    ],
+    "note": "용량, 색, 기획세트만 다른 상품은 하나로 봤어요."
+  },
+  "마스카라": {
+    "section": "메이크업",
+    "category": "마스카라",
+    "channels": [
+      "올리브영",
+      "쿠팡"
+    ],
+    "dataDate": "2026-12-29",
+    "pick": {
+      "name": "에뛰드 컬픽스 마스카라",
+      "size": "블랙 7.5g",
+      "price": 8990,
+      "store": "쿠팡",
+      "checkedOn": "2026-12-29",
+      "soldOut": false,
+      "coupangId": "8159208464?itemId=26858640328&vendorItemId=88460482129",
+      "reason": "올리브영과 쿠팡 모두에서 상위권이에요. 색은 여러 가지라 살 때 골라 주세요.",
+      "comment": ""
+    },
+    "alternatives": [
+      {
+        "label": "돈 더 쓴다면",
+        "name": "클리오 킬 래쉬 수퍼프루프 마스카라",
+        "size": "01 롱컬링 7g",
+        "price": 11800,
+        "store": "쿠팡",
+        "checkedOn": "2026-12-29",
+        "soldOut": false,
+        "coupangId": "8208465897?itemId=17580002145&vendorItemId=94372735497",
+        "fits": "가격이 더 높아도 다른 상품을 찾는 분께 맞아요. 올리브영과 쿠팡 인기 목록에 함께 올랐어요."
+      }
+    ],
+    "note": "용량, 색, 기획세트만 다른 상품은 하나로 봤어요."
+  },
+  "아이브로우": {
+    "section": "메이크업",
+    "words": [
+      "브로우",
+      "아이브로우펜슬",
+      "눈썹펜슬"
+    ],
+    "category": "아이브로우",
+    "channels": [
+      "올리브영",
+      "쿠팡"
+    ],
+    "dataDate": "2026-12-29",
+    "pick": {
+      "name": "페리페라 스피디 스키니 브로우",
+      "size": "8호 토프베이지 2개",
+      "price": 9400,
+      "store": "쿠팡",
+      "checkedOn": "2026-12-29",
+      "soldOut": false,
+      "coupangId": "332370832?itemId=19871371138&vendorItemId=95921672421",
+      "reason": "올리브영과 쿠팡 모두에서 상위권이에요. 색은 여러 가지라 살 때 골라 주세요.",
+      "comment": ""
+    },
+    "alternatives": [
+      {
+        "label": "용량까지 비교한다면",
+        "name": "에스쁘아 더브로우 밸런스 펜슬",
+        "size": "1호 클래식 브라운 0.1g",
+        "price": 7940,
+        "store": "쿠팡",
+        "checkedOn": "2026-12-29",
+        "soldOut": false,
+        "coupangId": "6516750744?itemId=14419189603&vendorItemId=81663063577",
+        "fits": "가격과 용량이 다른 상품과 견주어 보고 싶은 분께 맞아요. 올리브영과 쿠팡 인기 목록에 함께 올랐어요."
+      }
+    ],
+    "note": "용량, 색, 기획세트만 다른 상품은 하나로 봤어요."
+  },
+  "아이섀도우": {
+    "section": "메이크업",
+    "words": [
+      "섀도우",
+      "아이팔레트",
+      "섀도우팔레트",
+      "아이섀도우팔레트"
+    ],
+    "category": "아이섀도우",
+    "channels": [
+      "올리브영",
+      "쿠팡"
+    ],
+    "dataDate": "2026-12-29",
+    "pick": {
+      "name": "홀리카홀리카 마이페이브 무드 아이 팔레트",
+      "size": "11 레터프롬스프링",
+      "price": 18550,
+      "store": "쿠팡",
+      "checkedOn": "2026-12-29",
+      "soldOut": false,
+      "coupangId": "7072758580?itemId=26653133699&vendorItemId=94372578544",
+      "reason": "올리브영과 쿠팡 인기 목록에 함께 올랐어요. 색은 여러 가지라 살 때 골라 주세요.",
+      "comment": ""
+    },
+    "alternatives": [
+      {
+        "label": "값을 아끼고 싶다면",
+        "name": "홀리카홀리카 마이페이브 피스 아이섀도우",
+        "size": "젤테일 몰튼 아메리카노",
+        "price": 4800,
+        "store": "쿠팡",
+        "checkedOn": "2026-12-29",
+        "soldOut": false,
+        "coupangId": "9611505091?itemId=28695871951&vendorItemId=95681884118",
+        "fits": "가격이 더 낮은 상품을 찾는 분께 맞아요. 올리브영과 쿠팡 모두에서 상위권이에요."
+      },
+      {
+        "label": "비슷한 값에서 고른다면",
+        "name": "데이지크 섀도우 팔레트",
+        "size": "07 밀크라떼",
+        "price": 18100,
+        "store": "쿠팡",
+        "checkedOn": "2026-12-29",
+        "soldOut": false,
+        "coupangId": "8208628537?itemId=18219853828&vendorItemId=83702051370",
+        "fits": "가격이 비슷한 다른 상품을 찾는 분께 맞아요. 올리브영과 쿠팡 인기 목록에 함께 올랐어요."
+      }
+    ],
+    "note": "용량, 색, 기획세트만 다른 상품은 하나로 봤어요."
+  },
+  "블러셔": {
+    "section": "메이크업",
+    "words": [
+      "블러쉬",
+      "볼터치",
+      "치크"
+    ],
+    "category": "블러셔",
+    "channels": [
+      "올리브영",
+      "쿠팡"
+    ],
+    "dataDate": "2026-12-29",
+    "pick": {
+      "name": "릴리바이레드 러브빔 치크밤",
+      "size": "06 복숭빔 3.5g",
+      "price": 9020,
+      "store": "쿠팡",
+      "checkedOn": "2026-12-29",
+      "soldOut": false,
+      "coupangId": "7683282996?itemId=16466387063&vendorItemId=86328293101",
+      "reason": "올리브영과 쿠팡 모두에서 상위권이에요. 색은 여러 가지라 살 때 골라 주세요.",
+      "comment": ""
+    },
+    "alternatives": [
+      {
+        "label": "돈 더 쓴다면",
+        "name": "어뮤즈 듀 세럼 리퀴드 블러쉬",
+        "size": "S03 복숭아라떼",
+        "price": 17000,
+        "store": "쿠팡",
+        "checkedOn": "2026-12-29",
+        "soldOut": false,
+        "coupangId": "9712855547?itemId=29061616524&vendorItemId=96414465826",
+        "fits": "가격이 더 높아도 다른 상품을 찾는 분께 맞아요. 올리브영과 쿠팡 인기 목록에 함께 올랐어요."
+      }
+    ],
+    "note": "용량, 색, 기획세트만 다른 상품은 하나로 봤어요."
+  },
+  "쉐딩": {
+    "section": "메이크업",
+    "words": [
+      "쉐이딩",
+      "셰이딩",
+      "섀딩",
+      "컨투어링"
+    ],
+    "category": "쉐딩",
+    "channels": [
+      "올리브영",
+      "쿠팡"
+    ],
+    "dataDate": "2026-12-29",
+    "pick": {
+      "name": "아임미미 아임 멀티스틱 쉐딩",
+      "size": "003 라이트쿨브론저 6.7g",
+      "price": 11000,
+      "store": "쿠팡",
+      "checkedOn": "2026-12-29",
+      "soldOut": false,
+      "coupangId": "8509526192?itemId=24503288054&vendorItemId=94559349517",
+      "reason": "올리브영과 쿠팡 모두에서 상위권이에요. 색은 여러 가지라 살 때 골라 주세요.",
+      "comment": ""
+    },
+    "alternatives": [
+      {
+        "label": "돈 더 쓴다면",
+        "name": "투쿨포스쿨 아트클래스 바이로댕 쉐딩",
+        "size": "모던 9.5g + 브러쉬",
+        "price": 12900,
+        "store": "쿠팡",
+        "checkedOn": "2026-12-29",
+        "soldOut": false,
+        "coupangId": "8138138921?itemId=19738194016&vendorItemId=73757931831",
+        "fits": "가격이 더 높아도 다른 상품을 찾는 분께 맞아요. 올리브영과 쿠팡 모두에서 상위권이에요."
+      }
+    ],
+    "note": "용량, 색, 기획세트만 다른 상품은 하나로 봤어요."
+  },
+  "하이라이터": {
+    "section": "메이크업",
+    "category": "하이라이터",
+    "channels": [
+      "올리브영",
+      "쿠팡"
+    ],
+    "dataDate": "2026-12-29",
+    "pick": {
+      "name": "힌스 트루 디멘션 래디언스 밤",
+      "size": "텐더 룸 10g",
+      "price": 24110,
+      "store": "쿠팡",
+      "checkedOn": "2026-12-29",
+      "soldOut": false,
+      "coupangId": "9304099635?itemId=26581096136&vendorItemId=95868827443",
+      "reason": "올리브영과 쿠팡 인기 목록에 함께 올랐어요. 색은 여러 가지라 살 때 골라 주세요.",
+      "comment": ""
+    },
+    "alternatives": [],
+    "note": "용량, 색, 기획세트만 다른 상품은 하나로 봤어요."
+  },
+  "클렌징폼": {
+    "section": "클렌징",
+    "words": [
+      "폼클렌징",
+      "폼클렌저",
+      "세안제"
+    ],
+    "category": "클렌징폼",
+    "channels": [
+      "올리브영",
+      "쿠팡"
+    ],
+    "dataDate": "2026-12-29",
+    "pick": {
+      "name": "비플레인 녹두 약산성 클렌징폼",
+      "size": "80ml",
+      "price": 8790,
+      "store": "쿠팡",
+      "checkedOn": "2026-12-29",
+      "soldOut": false,
+      "coupangId": "7144144379?itemId=1057466829&vendorItemId=5531594514",
+      "reason": "올리브영과 쿠팡 모두에서 상위권이에요.",
+      "comment": ""
+    },
+    "alternatives": [
+      {
+        "label": "용량까지 비교한다면",
+        "name": "센카 퍼펙트 휩 페이셜 워시 FA",
+        "size": "120g 2개",
+        "price": 10480,
+        "store": "쿠팡",
+        "checkedOn": "2026-12-29",
+        "soldOut": false,
+        "coupangId": "9304097034?itemId=29101711366&vendorItemId=95084835947",
+        "fits": "가격과 용량이 다른 상품과 견주어 보고 싶은 분께 맞아요. 올리브영과 쿠팡 인기 목록에 함께 올랐어요."
+      },
+      {
+        "label": "값을 아끼고 싶다면",
+        "name": "이니스프리 화산송이 바하 모공 클렌징폼",
+        "size": "150g",
+        "price": 5940,
+        "store": "쿠팡",
+        "checkedOn": "2026-12-29",
+        "soldOut": false,
+        "coupangId": "8209844068?itemId=17990592306&vendorItemId=87121069249",
+        "fits": "가격이 더 낮은 상품을 찾는 분께 맞아요. 올리브영과 쿠팡 인기 목록에 함께 올랐어요."
+      }
+    ],
+    "note": "용량, 색, 기획세트만 다른 상품은 하나로 봤어요."
+  },
+  "클렌징오일": {
+    "section": "클렌징",
+    "category": "클렌징오일",
+    "channels": [
+      "올리브영",
+      "쿠팡"
+    ],
+    "dataDate": "2026-12-29",
+    "pick": {
+      "name": "티스 딥 오프 클렌징 오일",
+      "size": "280ml",
+      "price": 7110,
+      "store": "쿠팡",
+      "checkedOn": "2026-12-29",
+      "soldOut": false,
+      "coupangId": "8209850103?itemId=19562632866&vendorItemId=3024513911",
+      "reason": "올리브영과 쿠팡 인기 목록에 함께 올랐어요. 후보 중 100ml당 가격도 가장 낮아요.",
+      "comment": ""
+    },
+    "alternatives": [
+      {
+        "label": "돈 더 쓴다면",
+        "name": "아누아 어성초 포어 컨트롤 클렌징 오일",
+        "size": "200ml",
+        "price": 14600,
+        "store": "쿠팡",
+        "checkedOn": "2026-12-29",
+        "soldOut": false,
+        "coupangId": "7539494342?itemId=19988088561&vendorItemId=95409479533",
+        "fits": "가격이 더 높아도 다른 상품을 찾는 분께 맞아요. 올리브영과 쿠팡 모두에서 상위권이에요."
+      }
+    ],
+    "note": "용량, 색, 기획세트만 다른 상품은 하나로 봤어요."
+  },
+  "클렌징워터": {
+    "section": "클렌징",
+    "category": "클렌징워터",
+    "channels": [
+      "올리브영",
+      "쿠팡"
+    ],
+    "dataDate": "2026-12-29",
+    "pick": {
+      "name": "바이오더마 센시비오 H2O 클렌징 워터",
+      "size": "500ml + 250ml",
+      "price": 26940,
+      "store": "쿠팡",
+      "checkedOn": "2026-12-29",
+      "soldOut": false,
+      "coupangId": "7351192489?itemId=15596635647&vendorItemId=3017222271",
+      "reason": "올리브영과 쿠팡 모두에서 상위권이에요.",
+      "comment": ""
+    },
+    "alternatives": [
+      {
+        "label": "값을 아끼고 싶다면",
+        "name": "라운드랩 1025 독도 클렌징워터",
+        "size": "400ml",
+        "price": 10210,
+        "store": "쿠팡",
+        "checkedOn": "2026-12-29",
+        "soldOut": false,
+        "coupangId": "6279533190?itemId=12887383896&vendorItemId=75869320286",
+        "fits": "가격이 더 낮은 상품을 찾는 분께 맞아요. 올리브영과 쿠팡 모두에서 상위권이에요."
+      }
+    ],
+    "note": "용량, 색, 기획세트만 다른 상품은 하나로 봤어요."
+  },
+  "클렌징밀크": {
+    "section": "클렌징",
+    "words": [
+      "클렌징로션"
+    ],
+    "category": "클렌징밀크",
+    "channels": [
+      "올리브영",
+      "쿠팡"
+    ],
+    "dataDate": "2026-12-29",
+    "pick": {
+      "name": "듀이트리 하이 아미노 올 클렌징 밀크",
+      "size": "400ml",
+      "price": 13770,
+      "store": "쿠팡",
+      "checkedOn": "2026-12-29",
+      "soldOut": false,
+      "coupangId": "7397036159?itemId=21229008067&vendorItemId=88277157678",
+      "reason": "올리브영과 쿠팡 모두에서 상위권이에요. 후보 중 100ml당 가격도 가장 낮아요.",
+      "comment": ""
+    },
+    "alternatives": [
+      {
+        "label": "돈 더 쓴다면",
+        "name": "이즈앤트리 참마 클렌저 밀크",
+        "size": "220ml",
+        "price": 16100,
+        "store": "쿠팡",
+        "checkedOn": "2026-12-29",
+        "soldOut": false,
+        "coupangId": "6672035072?itemId=22212894871&vendorItemId=82573797010",
+        "fits": "가격이 더 높아도 다른 상품을 찾는 분께 맞아요. 올리브영과 쿠팡 모두에서 상위권이에요."
+      }
+    ],
+    "note": "용량, 색, 기획세트만 다른 상품은 하나로 봤어요."
+  },
+  "클렌징밤": {
+    "section": "클렌징",
+    "category": "클렌징밤",
+    "channels": [
+      "올리브영",
+      "쿠팡"
+    ],
+    "dataDate": "2026-12-29",
+    "pick": {
+      "name": "바닐라코 클린 잇 제로 클렌징밤 오리지널",
+      "size": "100ml",
+      "price": 13500,
+      "store": "쿠팡",
+      "checkedOn": "2026-12-29",
+      "soldOut": false,
+      "coupangId": "17982657?itemId=263420496&vendorItemId=89133040015",
+      "reason": "올리브영과 쿠팡 모두에서 상위권이에요. 후보 중 100ml당 가격도 가장 낮아요.",
+      "comment": ""
+    },
+    "alternatives": [
+      {
+        "label": "비슷한 값에서 고른다면",
+        "name": "닥터지 그린 딥 포어 클렌징 밤",
+        "size": "100ml",
+        "price": 14490,
+        "store": "쿠팡",
+        "checkedOn": "2026-12-29",
+        "soldOut": false,
+        "coupangId": "8131138088?itemId=23091366921&vendorItemId=90124793437",
+        "fits": "가격이 비슷한 다른 상품을 찾는 분께 맞아요. 올리브영과 쿠팡 모두에서 상위권이에요."
+      },
+      {
+        "label": "돈 더 쓴다면",
+        "name": "비플레인 녹두 모공 클렌징 밀크 밤",
+        "size": "100ml",
+        "price": 15890,
+        "store": "쿠팡",
+        "checkedOn": "2026-12-29",
+        "soldOut": false,
+        "coupangId": "8129129815?itemId=23082942590&vendorItemId=90116436580",
+        "fits": "가격이 더 높아도 다른 상품을 찾는 분께 맞아요. 올리브영과 쿠팡 모두에서 상위권이에요."
+      }
+    ],
+    "note": "용량, 색, 기획세트만 다른 상품은 하나로 봤어요."
+  },
+  "클렌징티슈": {
+    "section": "클렌징",
+    "category": "클렌징티슈",
+    "channels": [
+      "올리브영",
+      "쿠팡"
+    ],
+    "dataDate": "2026-12-29",
+    "pick": {
+      "name": "포인트앤 딥 클린 올킬 클렌징 티슈",
+      "size": "80매 2개",
+      "price": 10690,
+      "store": "쿠팡",
+      "checkedOn": "2026-12-29",
+      "soldOut": false,
+      "coupangId": "8806438713?itemId=28656540247&vendorItemId=93319489281",
+      "reason": "올리브영과 쿠팡 인기 목록에 함께 올랐어요.",
+      "comment": ""
+    },
+    "alternatives": [
+      {
+        "label": "용량까지 비교한다면",
+        "name": "비페스타 클렌징 티슈 브라이트닝",
+        "size": "46매",
+        "price": 5900,
+        "store": "쿠팡",
+        "checkedOn": "2026-12-29",
+        "soldOut": false,
+        "coupangId": "8209842424?itemId=239019939&vendorItemId=3588545074",
+        "fits": "가격과 용량이 다른 상품과 견주어 보고 싶은 분께 맞아요. 올리브영과 쿠팡 인기 목록에 함께 올랐어요."
+      }
+    ],
+    "note": "용량, 색, 기획세트만 다른 상품은 하나로 봤어요."
+  },
+  "필링젤": {
+    "section": "클렌징",
+    "words": [
+      "필링",
+      "페이스필링"
+    ],
+    "category": "필링젤",
+    "channels": [
+      "올리브영",
+      "쿠팡"
+    ],
+    "dataDate": "2026-12-29",
+    "pick": {
+      "name": "닥터지 브라이트닝 필링 젤",
+      "size": "80g",
+      "price": 10780,
+      "store": "쿠팡",
+      "checkedOn": "2026-12-29",
+      "soldOut": false,
+      "coupangId": "9437231485?itemId=22067483328&vendorItemId=80926676987",
+      "reason": "올리브영과 쿠팡 모두에서 상위권이에요.",
+      "comment": ""
+    },
+    "alternatives": [],
+    "note": "용량, 색, 기획세트만 다른 상품은 하나로 봤어요."
+  },
+  "립앤아이리무버": {
+    "section": "클렌징",
+    "words": [
+      "립아이리무버",
+      "아이리무버",
+      "포인트리무버",
+      "메이크업리무버"
+    ],
+    "category": "립앤아이 리무버",
+    "channels": [
+      "올리브영",
+      "쿠팡"
+    ],
+    "dataDate": "2026-12-29",
+    "pick": {
+      "name": "폰즈 클리어 훼이스 스파 립 앤 아이 리무버",
+      "size": "120ml",
+      "price": 5400,
+      "store": "쿠팡",
+      "checkedOn": "2026-12-29",
+      "soldOut": false,
+      "coupangId": "106265?itemId=205447&vendorItemId=3000138986",
+      "reason": "올리브영과 쿠팡 모두에서 상위권이에요.",
+      "comment": ""
+    },
+    "alternatives": [
+      {
+        "label": "용량까지 비교한다면",
+        "name": "아리얼 스트레스 릴리빙 립앤아이 리무버 패드",
+        "size": "30매 3개",
+        "price": 7100,
+        "store": "쿠팡",
+        "checkedOn": "2026-12-29",
+        "soldOut": false,
+        "coupangId": "2197659275?itemId=19170748959&vendorItemId=71724365721",
+        "fits": "가격과 용량이 다른 상품과 견주어 보고 싶은 분께 맞아요. 올리브영과 쿠팡 인기 목록에 함께 올랐어요."
+      },
+      {
+        "label": "돈 더 쓴다면",
+        "name": "키스미 히로인메이크 스피디 마스카라 리무버",
+        "size": "6.6ml",
+        "price": 10470,
+        "store": "쿠팡",
+        "checkedOn": "2026-12-29",
+        "soldOut": false,
+        "coupangId": "6908696083?itemId=16641987005&vendorItemId=95693986676",
+        "fits": "가격이 더 높아도 다른 상품을 찾는 분께 맞아요. 올리브영과 쿠팡 모두에서 상위권이에요."
+      }
+    ],
+    "note": "용량, 색, 기획세트만 다른 상품은 하나로 봤어요."
+  },
+  "선크림": {
+    "section": "선케어",
+    "words": [
+      "썬크림",
+      "선블록",
+      "썬블록",
+      "자외선차단제",
+      "얼굴선크림"
+    ],
+    "category": "선크림",
+    "channels": [
+      "올리브영",
+      "쿠팡"
+    ],
+    "dataDate": "2026-12-29",
+    "pick": {
+      "name": "달바 워터풀 톤업 선크림",
+      "size": "50ml",
+      "price": 17700,
+      "store": "쿠팡",
+      "checkedOn": "2026-12-29",
+      "soldOut": false,
+      "coupangId": "6137107869?itemId=11744003649&vendorItemId=79017906012",
+      "reason": "올리브영과 쿠팡 모두에서 상위권이에요. 톤업 제품이에요.",
+      "comment": ""
+    },
+    "alternatives": [
+      {
+        "label": "비슷한 값에서 고른다면",
+        "name": "에스트라 더마UV365 장벽수분 무기자차 선크림",
+        "size": "40ml",
+        "price": 15900,
+        "store": "쿠팡",
+        "checkedOn": "2026-12-29",
+        "soldOut": false,
+        "coupangId": "7214805551?itemId=18267931341&vendorItemId=86250975014",
+        "fits": "가격이 비슷한 다른 상품을 찾는 분께 맞아요. 올리브영과 쿠팡 모두에서 상위권이에요."
+      },
+      {
+        "label": "값을 아끼고 싶다면",
+        "name": "닥터지 그린 마일드 업 선 플러스",
+        "size": "50ml",
+        "price": 11970,
+        "store": "쿠팡",
+        "checkedOn": "2026-12-29",
+        "soldOut": false,
+        "coupangId": "9786917539?itemId=29302560246&vendorItemId=96218084907",
+        "fits": "가격이 더 낮은 상품을 찾는 분께 맞아요. 올리브영과 쿠팡 모두에서 상위권이에요."
+      }
+    ],
+    "note": "용량, 색, 기획세트만 다른 상품은 하나로 봤어요."
+  },
+  "수딩젤": {
+    "section": "선케어",
+    "words": [
+      "알로에젤",
+      "알로에수딩젤"
+    ],
+    "category": "수딩젤",
+    "channels": [
+      "올리브영",
+      "쿠팡"
+    ],
+    "dataDate": "2026-12-29",
+    "pick": {
+      "name": "아로마티카 수딩 알로에 베라 젤",
+      "size": "300ml",
+      "price": 7920,
+      "store": "쿠팡",
+      "checkedOn": "2026-12-29",
+      "soldOut": false,
+      "coupangId": "6593720921?itemId=3669391722&vendorItemId=3275016266",
+      "reason": "올리브영과 쿠팡 인기 목록에 함께 올랐어요.",
+      "comment": ""
+    },
+    "alternatives": [
+      {
+        "label": "용량까지 비교한다면",
+        "name": "브링그린 알로에 97% 수딩젤",
+        "size": "300ml 2개",
+        "price": 8970,
+        "store": "쿠팡",
+        "checkedOn": "2026-12-29",
+        "soldOut": false,
+        "coupangId": "1907308941?itemId=24878676930&vendorItemId=95883702147",
+        "fits": "가격과 용량이 다른 상품과 견주어 보고 싶은 분께 맞아요. 올리브영과 쿠팡 인기 목록에 함께 올랐어요."
+      }
+    ],
+    "note": "용량, 색, 기획세트만 다른 상품은 하나로 봤어요."
   }
 }
