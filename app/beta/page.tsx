@@ -1,0 +1,101 @@
+import type { Metadata } from 'next';
+import { connection } from 'next/server';
+import { betaPicks, buyLinks } from '@/lib/server/beta-picks';
+import { Feedback } from './feedback';
+
+export const metadata: Metadata = {
+  title: '그래서 뭐 사면 돼? · 피카바이',
+  description: '피카바이가 토너 하나를 골라 드려요.',
+};
+
+const spoken = (date: string) => {
+  const [year, month, day] = date.split('-').map(Number);
+  return `${year}년 ${month}월 ${day}일`;
+};
+
+/** Holds the photo's place. Shops' own pictures are not ours to show. */
+const Photo = () => <div className="beta-photo" role="img" aria-label="상품 사진 준비 중"><span aria-hidden>사진 준비 중</span></div>;
+
+function Price({ price, size, store, checkedOn }: { price: number; size: string; store: string; checkedOn: string }) {
+  return (
+    <p className="beta-price">
+      <strong>{price.toLocaleString('ko-KR')}원</strong>
+      <span>{size} · {store} · {spoken(checkedOn)} 기준</span>
+    </p>
+  );
+}
+
+const Buy = ({ url, store, main }: { url: string; store: string; main?: boolean }) => (
+  <a className={main ? 'buy buy-wide' : 'buy'} href={url} target="_blank" rel="noopener noreferrer nofollow sponsored">
+    {store}에서 구매하러 가기
+  </a>
+);
+
+export default async function Beta() {
+  // The links are looked up per visit, not while building.
+  await connection();
+  const { category, channels, dataDate, pick, alternatives } = betaPicks;
+  const links = await buyLinks();
+  const inStock = alternatives.filter(({ soldOut }) => !soldOut);
+
+  const pickCard = (
+    <section className="card recommend beta-pick" key="pick">
+      <h2 className="market-title">피카바이픽</h2>
+      <div className="beta-body">
+        <Photo />
+        <div>
+          {pick.soldOut && <span className="beta-soldout">지금 품절이에요</span>}
+          <h3>{pick.name}</h3>
+          <Price {...pick} />
+        </div>
+      </div>
+      <p className="beta-reason">{pick.reason}</p>
+      {pick.comment.trim() && <blockquote>{pick.comment}</blockquote>}
+      {!pick.soldOut && <Buy url={links[pick.coupangId]} store={pick.store} main />}
+    </section>
+  );
+
+  const why = (
+    <details className="card beta-why" key="why">
+      <summary>왜 이 상품인가요?</summary>
+      <dl>
+        <dt>어떻게 골랐나요?</dt>
+        <dd>{channels.join('과 ')}의 {category} 인기 목록에 함께 오른 상품을 추리고, 가격과 용량을 비교해 피카바이가 하나를 골랐어요. 용량이나 기획세트만 다른 상품은 하나로 봤고, 토너패드는 뺐어요.</dd>
+        <dt>어디를 참고했나요?</dt>
+        <dd>{channels.join(', ')}</dd>
+        <dt>언제 자료인가요?</dt>
+        <dd>{spoken(dataDate)}에 확인한 자료예요. 가격과 재고는 그 뒤로 바뀌었을 수 있어요.</dd>
+      </dl>
+    </details>
+  );
+
+  const others = inStock.length > 0 && (
+    <section className="card beta-others" key="others">
+      <h2 className="market-title">{pick.soldOut ? '대신 이 상품은 어때요?' : '이런 선택도 있어요'}</h2>
+      <ul>
+        {inStock.map(item => (
+          <li key={item.coupangId}>
+            <Photo />
+            <div>
+              <span className="beta-label">{item.label}</span>
+              <h3>{item.name}</h3>
+              <p className="beta-fits">{item.fits}</p>
+              <Price {...item} />
+              <Buy url={links[item.coupangId]} store={item.store} />
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+
+  return (
+    <div className="beta">
+      <p className="beta-topic">스킨케어 · {category} <span>베타</span></p>
+      <h1>그래서 뭐 사면 돼?</h1>
+      {pick.soldOut ? [others, pickCard, why] : [pickCard, why, others]}
+      <Feedback />
+      <p className="disclosure">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+    </div>
+  );
+}

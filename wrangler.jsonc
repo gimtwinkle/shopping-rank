@@ -8,8 +8,11 @@
   "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "peekabuy" }],
   // Products registered in /admin. Has no id because this repository is public: wrangler finds it by name.
   "d1_databases": [{ "binding": "DB", "database_name": "peekabuy" }],
-  // Password attempts per address.
-  "ratelimits": [{ "name": "LOGIN_LIMIT", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } }],
+  // Password attempts and feedback per address.
+  "ratelimits": [
+    { "name": "LOGIN_LIMIT", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } },
+    { "name": "FEEDBACK_LIMIT", "namespace_id": "1002", "simple": { "limit": 5, "period": 60 } }
+  ],
   "workers_dev": true,
   "preview_urls": false,
   // Every search asks Naver and Coupang several times, and both answer from Korea.

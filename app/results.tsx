@@ -3,7 +3,6 @@ import Link from 'next/link';
 import { itemProducts } from '@/lib/server/items';
 import { MoreList } from './more-list';
 import { NaverList } from './naver-list';
-import { PickList } from './pick-list';
 import { ProductRow, won } from './product-row';
 import { groupBest } from '@/lib/best-groups';
 import { belongsInBest, bestListOf, type Category } from '@/lib/categories';
@@ -15,7 +14,7 @@ import { bestPlaces, flat, searchedCategories, type Best } from '@/lib/server/be
 import type { CoupangProduct } from '@/lib/server/coupang';
 import { naverBrands, naverItems, naverPopular, type NaverPopular as Popular } from '@/lib/server/naver';
 import { isAdmin } from '@/lib/server/admin';
-import { listPicks, pickProducts } from '@/lib/server/picks';
+import { pickProducts, picksFor, type Pick } from '@/lib/server/picks';
 import { coupangBest, coupangDeals, coupangItem, coupangTop, uniqueProducts } from '@/lib/server/popular';
 
 
@@ -81,38 +80,6 @@ async function BrandLinks({ query, unlisted }: { query: string; unlisted: Unlist
   );
 }
 
-/** Beauty is ranked by kind, so each kind shows only its leading picks. */
-const MAX_PER_KIND = 3;
-
-/** Products the admin registered, in the admin's order. Hidden without any, or when they can't be loaded. */
-export async function Picks() {
-  const [listed, admin] = await Promise.all([
-    listPicks().catch(error => {
-      console.error('[picks]', error);
-      return [];
-    }),
-    isAdmin(),
-  ]);
-  if (!listed.length) return null;
-  const counts = new Map<string, number>();
-  const picks = listed
-    .map(pick => {
-      const rank = (counts.get(pick.group) ?? 0) + 1;
-      counts.set(pick.group, rank);
-      return { ...pick, rank };
-    })
-    .filter(({ rank, group, category }) => group === category || rank <= MAX_PER_KIND);
-  return (
-    <section className="card">
-      <h2 className="market-title">피카바이 픽</h2>
-      <p className="market-note rank-note">피카바이가 직접 고르고 순위를 정했어요. 판매량 순위는 아니에요.</p>
-      <PickList picks={picks} initial={await pickProducts(picks.slice(0, 5))} />
-      {admin && <Link className="market-link" href="/admin" prefetch={false}>순위 바꾸기</Link>}
-      <p className="disclosure">{DISCLOSURE}</p>
-    </section>
-  );
-}
-
 /** Today's Coupang deals for the home page. Hidden when they can't be loaded. */
 export async function Deals() {
   const { products } = await coupangDeals();
@@ -157,6 +124,7 @@ export async function Results({ query }: { query: string }) {
   const [category] = searchedCategories(products);
   const best = bestPlaces(query, products);
   const popular = preferBest(naverPopular(query, products), best, query);
+  const picks = picksFor(query);
   const guide = guideFor(query);
   const note =
     !type ? '쿠팡 파트너스 검색 결과예요. 판매량 순위는 아니에요.'
@@ -173,13 +141,13 @@ export async function Results({ query }: { query: string }) {
           </section>
         }
       >
-        <Recommendation query={query} top={compared} popular={popular} best={best} />
+        <Recommendation query={query} top={compared} popular={popular} best={best} picks={picks} />
       </Suspense>
 
       {guide && <TypeGuide guide={guide} />}
 
       <Suspense fallback={null}>
-        <Rising top={compared} popular={popular} best={best} />
+        <Rising top={compared} popular={popular} best={best} picks={picks} />
       </Suspense>
 
       <Suspense
@@ -429,7 +397,27 @@ function pickRecommendation(top: CoupangProduct[], popular: Popular, best: Best 
   return both.sort((a, b) => a.naver + a.coupang - (b.naver + b.coupang) || a.naver - b.naver)[0] ?? items[0] ?? null;
 }
 
-async function Recommendation({ query, top, popular, best }: { query: string; top: CoupangProduct[]; popular: Promise<Popular>; best: Promise<Best | null> }) {
+/** The admin's leading picks of the searched kind, in the admin's order. */
+async function PickedProducts({ query, picks }: { query: string; picks: Pick[] }) {
+  const [products, admin] = await Promise.all([pickProducts(picks), isAdmin()]);
+  return (
+    <section className="card recommend">
+      <h2 className="market-title">피카바이의 추천은!</h2>
+      <p className="market-note rank-note">여러 쇼핑몰의 인기를 참고해 피카바이가 고른 {query} 순위예요.</p>
+      <ol className="top-products">
+        {picks.map(({ id }, i) => <ProductRow key={id} rank={i + 1} product={products[id]} />)}
+      </ol>
+      {admin && <Link className="market-link" href="/admin" prefetch={false}>순위 바꾸기</Link>}
+      <p className="disclosure">판매량 순위는 아니에요. {DISCLOSURE}</p>
+    </section>
+  );
+}
+
+type RecommendationProps = { top: CoupangProduct[]; popular: Promise<Popular>; best: Promise<Best | null>; picks: Promise<Pick[]> };
+
+async function Recommendation({ query, top, popular, best, picks }: RecommendationProps & { query: string }) {
+  const picked = await picks;
+  if (picked.length) return <PickedProducts query={query} picks={picked} />;
   const [result, places] = await Promise.all([popular, best]);
   const pick = pickRecommendation(top, result, places);
   if (!pick) return null;
@@ -466,11 +454,11 @@ async function Recommendation({ query, top, popular, best }: { query: string; to
 }
 
 /** Fastest-growing product other than the recommendation. Hidden when nothing surged. */
-async function Rising({ top, popular, best }: { top: CoupangProduct[]; popular: Promise<Popular>; best: Promise<Best | null> }) {
-  const [result, places] = await Promise.all([popular, best]);
+async function Rising({ top, popular, best, picks }: RecommendationProps) {
+  const [result, places, picked] = await Promise.all([popular, best, picks]);
   if (result.status !== 'ok') return null;
-  const recommended = pickRecommendation(top, result, places)?.product.id;
-  const item = result.rising.find(({ product }) => product.id !== recommended);
+  const recommended = picked.length ? picked.map(({ id }) => id) : [pickRecommendation(top, result, places)?.product.id];
+  const item = result.rising.find(({ product }) => !recommended.includes(product.id));
   if (!item) return null;
   return (
     <section className="card">
