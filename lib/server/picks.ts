@@ -54,12 +54,18 @@ const SHOWN = 3;
 const KIND_OF: Record<string, string> = {
   스킨: '토너', 스킨토너: '토너', 앰플: '세럼', 에센스: '세럼', 수분크림: '크림', 얼굴크림: '크림', 페이스크림: '크림',
   에멀전: '로션', 에멀젼: '로션', 얼굴로션: '로션', 페이스로션: '로션', 페이스미스트: '미스트', 얼굴미스트: '미스트',
+  립케어: '립밤', 보습립밤: '립밤', 입술보호제: '립밤',
 };
+
+/** The beauty kind a search asks for as a whole, or the search itself without spaces. */
+export function kindOf(query: string) {
+  const word = query.replace(/\s|추천|순위|인기/g, '');
+  return KIND_OF[word] ?? word;
+}
 
 /** The leading picks for a search of a whole beauty kind. None for narrower searches, which they may not fit. */
 export async function picksFor(query: string): Promise<GroupedPick[]> {
-  const word = query.replace(/\s|추천|순위|인기/g, '');
-  const group = `${BEAUTY} > ${KIND_OF[word] ?? word}`;
+  const group = `${BEAUTY} > ${kindOf(query)}`;
   try {
     return (await listPicks()).filter(pick => pick.group === group).slice(0, SHOWN);
   } catch (error) {
