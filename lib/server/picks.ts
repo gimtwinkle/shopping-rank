@@ -1,7 +1,7 @@
 import 'server-only';
 import { bindings } from './cloudflare';
 import type { CoupangProduct } from './coupang';
-import { coupangItem } from './popular';
+import { coupangItem, coupangLink } from './popular';
 
 /**
  * A product the admin registered. Coupang's terms forbid storing its product data, so prices, photos
@@ -55,14 +55,14 @@ export async function orderPicks(category: string, ids: string[]) {
   await db.batch(ids.map((id, i) => update.bind(i + 1, id, category)));
 }
 
-/** Current Coupang data of each pick, or just its name and a plain link when Coupang doesn't return it. */
+/** Current Coupang data of each pick, or just its name and a link when Coupang doesn't return it. */
 export async function pickProducts(picks: Pick[]): Promise<Record<string, CoupangProduct>> {
   const rows = await Promise.all(
     picks.map(async ({ id, query, category }) => {
       const { products } = await coupangItem(query);
       const product: CoupangProduct = products.find(p => p.id === id) ?? {
         id, name: query, category, price: null, imageUrl: null, rocket: false, rank: null,
-        url: `https://www.coupang.com/vp/products/${id}`,
+        url: await coupangLink(id),
       };
       return [id, product] as const;
     }),
