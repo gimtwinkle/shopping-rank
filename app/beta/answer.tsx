@@ -21,10 +21,10 @@ const Photo = ({ name, coupangId }: Pictured) => (
   <Suspense fallback={<div className="beta-photo" />}><Picture name={name} coupangId={coupangId} /></Suspense>
 );
 
-function Price({ price, size, store, checkedOn }: { price: number; size: string; store: string; checkedOn: string }) {
+function Price({ price, size, store, checkedOn, wow }: { price: number; size: string; store: string; checkedOn: string; wow?: boolean }) {
   return (
     <p className="beta-price">
-      <strong>{price.toLocaleString('ko-KR')}원</strong>
+      <strong>{price.toLocaleString('ko-KR')}원{wow && <em>와우 회원가</em>}</strong>
       <span>{size} · {store} · {spoken(checkedOn)} 기준</span>
     </p>
   );
@@ -73,7 +73,7 @@ export async function Answer({ kind }: { kind: string }) {
         <dt>어디를 참고했나요?</dt>
         <dd>{channels.join(', ')}</dd>
         <dt>언제 자료인가요?</dt>
-        <dd>{spoken(dataDate)}에 확인한 자료예요. 가격과 재고는 그 뒤로 바뀌었을 수 있어요.</dd>
+        <dd>{spoken(dataDate)}에 확인한 자료예요. 가격과 재고는 그 뒤로 바뀌었을 수 있어요. ‘와우 회원가’는 쿠팡 와우 회원에게 할인된 가격이라 회원이 아니면 더 비쌀 수 있어요.</dd>
       </dl>
     </details>
   );

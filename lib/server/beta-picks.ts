@@ -5,7 +5,8 @@ import { kindOf } from './picks';
 import { coupangLinks, coupangPhoto } from './popular';
 
 // content/picks.json is written by hand and holds only what the page shows.
-type Offer = { name: string; size: string; price: number; store: string; checkedOn: string; soldOut: boolean; coupangId: string };
+/** `wow`: the price is the one Coupang's 와우 members pay. */
+type Offer = { name: string; size: string; price: number; store: string; checkedOn: string; soldOut: boolean; wow?: boolean; coupangId: string };
 type BetaPicks = {
   /** Other searches that mean this kind, without spaces. */
   words?: string[];

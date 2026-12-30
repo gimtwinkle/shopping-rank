@@ -86,7 +86,8 @@
       "soldOut": false,
       "coupangId": "6146620481?itemId=21287117540&vendorItemId=79107118397",
       "reason": "여러 쇼핑몰에서 고르게 인기 있어요. 후보 중 100ml당 가격도 가장 낮아요.",
-      "comment": ""
+      "comment": "",
+      "wow": true
     },
     "alternatives": [
       {
@@ -350,7 +351,8 @@
       "soldOut": false,
       "coupangId": "186670?itemId=27967225353&vendorItemId=94925172384",
       "reason": "여러 쇼핑몰에서 고르게 인기 있어요. 색은 여러 가지라 살 때 골라 주세요.",
-      "comment": ""
+      "comment": "",
+      "wow": true
     },
     "alternatives": [
       {
@@ -509,7 +511,8 @@
       "soldOut": false,
       "coupangId": "8159208464?itemId=26858640328&vendorItemId=88460482129",
       "reason": "여러 쇼핑몰에서 고르게 인기 있어요. 색은 여러 가지라 살 때 골라 주세요.",
-      "comment": ""
+      "comment": "",
+      "wow": true
     },
     "alternatives": [
       {
@@ -628,7 +631,8 @@
       "soldOut": false,
       "coupangId": "7683282996?itemId=16466387063&vendorItemId=86328293101",
       "reason": "여러 쇼핑몰에서 고르게 인기 있어요. 색은 여러 가지라 살 때 골라 주세요.",
-      "comment": ""
+      "comment": "",
+      "wow": true
     },
     "alternatives": [
       {
@@ -753,7 +757,8 @@
         "checkedOn": "2026-12-29",
         "soldOut": false,
         "coupangId": "8209844068?itemId=17990592306&vendorItemId=87121069249",
-        "fits": "가격이 더 낮은 상품을 찾는 분께 맞아요. 여러 쇼핑몰의 인기 목록에 함께 올랐어요."
+        "fits": "가격이 더 낮은 상품을 찾는 분께 맞아요. 여러 쇼핑몰의 인기 목록에 함께 올랐어요.",
+        "wow": true
       }
     ],
     "note": "용량, 색, 기획세트만 다른 상품은 하나로 봤어요."
@@ -776,7 +781,8 @@
       "soldOut": false,
       "coupangId": "8209850103?itemId=19562632866&vendorItemId=3024513911",
       "reason": "여러 쇼핑몰의 인기 목록에 함께 올랐어요. 후보 중 100ml당 가격도 가장 낮아요.",
-      "comment": ""
+      "comment": "",
+      "wow": true
     },
     "alternatives": [
       {
@@ -788,7 +794,8 @@
         "checkedOn": "2026-12-29",
         "soldOut": false,
         "coupangId": "9795006536?itemId=29327971866&vendorItemId=96242245470",
-        "fits": "가격이 더 높아도 다른 상품을 찾는 분께 맞아요. 여러 쇼핑몰에서 고르게 인기 있어요."
+        "fits": "가격이 더 높아도 다른 상품을 찾는 분께 맞아요. 여러 쇼핑몰에서 고르게 인기 있어요.",
+        "wow": true
       }
     ],
     "note": "용량, 색, 기획세트만 다른 상품은 하나로 봤어요."
@@ -849,7 +856,8 @@
       "soldOut": false,
       "coupangId": "7397036159?itemId=21229008067&vendorItemId=88277157678",
       "reason": "여러 쇼핑몰에서 고르게 인기 있어요. 후보 중 100ml당 가격도 가장 낮아요.",
-      "comment": ""
+      "comment": "",
+      "wow": true
     },
     "alternatives": [
       {
@@ -968,7 +976,8 @@
       "soldOut": false,
       "coupangId": "9437231485?itemId=22067483328&vendorItemId=80926676987",
       "reason": "여러 쇼핑몰에서 고르게 인기 있어요.",
-      "comment": ""
+      "comment": "",
+      "wow": true
     },
     "alternatives": [],
     "note": "용량, 색, 기획세트만 다른 상품은 하나로 봤어요."

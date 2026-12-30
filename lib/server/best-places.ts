@@ -1,5 +1,5 @@
 import 'server-only';
-import { isKind } from '@/lib/best-groups';
+import { groupBest, isKind } from '@/lib/best-groups';
 import { belongsInBest, bestListOf, CATEGORIES, categoriesOf, type Category } from '@/lib/categories';
 import { fitsChoice, itemFor } from '@/lib/guides';
 import type { CoupangProduct } from './coupang';
@@ -90,4 +90,26 @@ export async function bestPlaces(query: string, results: CoupangProduct[]): Prom
   const others = CATEGORIES.filter(category => usable(category) && category.id !== 1014 && !own.includes(category));
   const rest = await Promise.all(others.map(category => listOf(category, ALL_LISTS_CALLS)));
   return placesIn([...lists, ...rest], query, (list, { name, category }) => kinds.has(category) && fits(list, name));
+}
+
+/** The home page's extra: it stops first, leaving Coupang's calls for searches. */
+const DEAL_CALLS = 15;
+
+/** The deals found in Coupang's category best lists, highest place first, each with its place: "생활용품 > 세제 3위". */
+export async function bestDeals(deals: CoupangProduct[]): Promise<{ deal: CoupangProduct; place: string }[]> {
+  const usable = new Map(deals.map(({ id, category }) => [id, categoriesOf(category).filter(c => !UNUSABLE.includes(c.id))]));
+  const lists = await Promise.all([...new Set([...usable.values()].flat())].map(category => listOf(category, DEAL_CALLS)));
+  return deals.flatMap(deal => {
+    const { id } = deal;
+    const found = lists.flatMap(({ category, products }) => {
+      const at = usable.get(id)!.includes(category) ? products.findIndex(p => p.id === id) : -1;
+      if (at < 0) return [];
+      const kinds = groupBest(category.id, products.map(p => p.name));
+      const kind = kinds?.[at];
+      return kind && kind !== '기타'
+        ? [{ path: `${category.name} > ${kind}`, rank: kinds!.slice(0, at + 1).filter(k => k === kind).length }]
+        : [{ path: category.name, rank: products[at].rank ?? at + 1 }];
+    }).sort((a, b) => a.rank - b.rank)[0];
+    return found ? [{ deal, place: `쿠팡 ${found.path} ${found.rank}위`, rank: found.rank }] : [];
+  }).sort((a, b) => a.rank - b.rank);
 }

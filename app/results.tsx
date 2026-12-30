@@ -10,7 +10,7 @@ import { fitsChoice, guideFor, itemFor, type Guide } from '@/lib/guides';
 import { itemGroup, NAVER_ITEMS } from '@/lib/naver-items';
 import { looksOutdated } from '@/lib/outdated';
 import { unlistedFor, type Unlisted } from '@/lib/unlisted';
-import { bestPlaces, flat, searchedCategories, type Best } from '@/lib/server/best-places';
+import { bestDeals, bestPlaces, flat, searchedCategories, type Best } from '@/lib/server/best-places';
 import type { CoupangProduct } from '@/lib/server/coupang';
 import { naverBrands, naverItems, naverPopular, type NaverPopular as Popular } from '@/lib/server/naver';
 import { isAdmin } from '@/lib/server/admin';
@@ -80,29 +80,36 @@ async function BrandLinks({ query, unlisted }: { query: string; unlisted: Unlist
   );
 }
 
-/** Today's Coupang deals for the home page. Hidden when they can't be loaded. */
+const DEALS_SHOWN = 8;
+
+/** Today's Coupang deals, those in its category best lists first. Hidden when they can't be loaded. */
 export async function Deals() {
   const { products } = await coupangDeals();
   // Trips and tickets have names like "스위트 더블룸" that mean nothing on their own.
-  const deals = uniqueProducts(products.filter(p => !/투어|여행|티켓|쿠폰/.test(p.category ?? '')), 8);
+  const all = uniqueProducts(products.filter(p => !/투어|여행|티켓|쿠폰/.test(p.category ?? '')), 100);
+  const best = await bestDeals(all);
+  const listed = new Set(best.map(({ deal }) => deal.id));
+  const rest = all.filter(({ id }) => !listed.has(id)).map(deal => ({ deal, place: null }));
+  const deals = [...best, ...rest.slice(0, Math.max(0, DEALS_SHOWN - best.length))];
   if (!deals.length) return null;
   return (
     <section className="card">
       <h2 className="market-title">오늘의 특가</h2>
-      <p className="market-note rank-note">쿠팡 골드박스 상품이에요. 매일 아침 7시 30분에 바뀌어요.</p>
+      <p className="market-note rank-note">쿠팡 골드박스 상품이에요. 카테고리 베스트에 있는 상품을 먼저 보여드려요. 매일 아침 7시 30분에 바뀌어요. 와우 회원 할인가가 따로 있을 수 있으니 쿠팡에서 확인해 주세요.</p>
       <ul className="deals">
-        {deals.map(({ id, name, price, imageUrl, url }) => (
+        {deals.map(({ deal: { id, name, price, imageUrl, url }, place }) => (
           <li key={id}>
             <a href={url ?? undefined} target="_blank" rel="noopener noreferrer nofollow sponsored">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               {imageUrl && <img src={imageUrl} alt="" loading="lazy" referrerPolicy="no-referrer" />}
               <h3>{name}</h3>
               <strong>{price != null ? won(price) : '가격 미확인'}</strong>
+              {place && <span className="deal-place">{place}</span>}
             </a>
           </li>
         ))}
       </ul>
-      <p className="disclosure">{DISCLOSURE}</p>
+      <p className="disclosure">순위는 쿠팡 카테고리 베스트 100개 안에서의 순서예요. {DISCLOSURE}</p>
     </section>
   );
 }
