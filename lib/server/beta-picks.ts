@@ -15,7 +15,8 @@ type BetaPicks = {
   channels: string[];
   dataDate: string;
   pick: Offer & { reason: string; comment: string };
-  alternatives: (Offer & { label: string; fits: string })[];
+  /** `tried`: 피카바이 has used it and says so in its own words. It then gets a purchase link too. */
+  alternatives: (Offer & { label: string; fits: string; tried?: string })[];
   /** What was merged or left out when choosing. */
   note: string;
 };
@@ -33,11 +34,9 @@ export function answeredKind(query: string) {
   return null;
 }
 
-/** Where to buy each product, by Coupang id: the affiliate link, or the plain page while there is none. */
-export async function buyLinks({ pick, alternatives }: BetaPicks): Promise<Record<string, string>> {
-  const ids = [pick, ...alternatives].map(({ coupangId }) => coupangId);
-  const links = await coupangLinks(ids);
-  return Object.fromEntries(ids.map(id => [id, links[id] ?? `https://www.coupang.com/vp/products/${id}`]));
+/** Where to buy a product: the affiliate link, or the plain page while there is none. */
+export async function buyLink({ coupangId }: { coupangId: string }) {
+  return (await coupangLinks([coupangId]))[coupangId] ?? `https://www.coupang.com/vp/products/${coupangId}`;
 }
 
 /**

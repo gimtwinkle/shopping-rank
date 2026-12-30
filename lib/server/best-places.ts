@@ -1,4 +1,5 @@
 import 'server-only';
+import { cache } from 'react';
 import { groupBest, isKind } from '@/lib/best-groups';
 import { belongsInBest, bestListOf, CATEGORIES, categoriesOf, type Category } from '@/lib/categories';
 import { fitsChoice, itemFor } from '@/lib/guides';
@@ -77,7 +78,7 @@ const UNUSABLE: Category['id'][] = [1024];
 const ALL_LISTS_CALLS = 30;
 
 /** Finds the searched goods in Coupang's category best lists: the results' own categories, else all others. */
-export async function bestPlaces(query: string, results: CoupangProduct[]): Promise<Best | null> {
+export const bestPlaces = cache(async (query: string, results: CoupangProduct[]): Promise<Best | null> => {
   const fits = matcher(query);
   const usable = (category: Category) => !UNUSABLE.includes(category.id);
   const own = searchedCategories(results).filter(usable);
@@ -90,7 +91,7 @@ export async function bestPlaces(query: string, results: CoupangProduct[]): Prom
   const others = CATEGORIES.filter(category => usable(category) && category.id !== 1014 && !own.includes(category));
   const rest = await Promise.all(others.map(category => listOf(category, ALL_LISTS_CALLS)));
   return placesIn([...lists, ...rest], query, (list, { name, category }) => kinds.has(category) && fits(list, name));
-}
+});
 
 /** The home page's extra: it stops first, leaving Coupang's calls for searches. */
 const DEAL_CALLS = 15;

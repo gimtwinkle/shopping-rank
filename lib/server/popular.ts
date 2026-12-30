@@ -1,4 +1,5 @@
 import 'server-only';
+import { cache as perRequest } from 'react';
 import { bestCoupang, CATEGORY_CALLS_PER_MINUTE, CoupangError, deeplinksCoupang, goldboxCoupang, searchCoupang, type CoupangProduct } from './coupang';
 
 // Signed requests differ every second, so fetch caching can't help. Keep recent
@@ -46,7 +47,8 @@ async function search(query: string, maxCalls?: number): Promise<Found> {
   return matching >= found.products.length * 0.8 ? { ...found, products: [] } : found;
 }
 
-export const coupangTop = (query: string) => cached(`search:${query}`, () => search(query));
+/** Asked for by several parts of one page, which share the answer. */
+export const coupangTop = perRequest((query: string) => cached(`search:${query}`, () => search(query)));
 /** Same results as coupangTop, for category pages: gives way to searches when calls run low. */
 export const coupangItem = (query: string) => cached(`search:${query}`, () => search(query, CATEGORY_CALLS_PER_MINUTE));
 /** Same results again, for photos alone: they stop first, so that purchase links never go without. */

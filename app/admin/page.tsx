@@ -1,20 +1,22 @@
 import type { Metadata } from 'next';
 import { isAdmin } from '@/lib/server/admin';
+import { listFeatured, MAX_PICKS, type Featured } from '@/lib/server/featured';
 import { listPicks, type GroupedPick } from '@/lib/server/picks';
-import { logout } from './actions';
+import { logout, remove, removeFeatured, reorder, reorderFeatured } from './actions';
 import { LoginForm } from './forms';
 import { PickSorter } from './pick-sorter';
 
 export const metadata: Metadata = { title: '피카바이 관리' };
 
 const DONE: Record<string, string> = {
-  added: '등록했어요. 그 분류의 맨 아래에 들어갔어요.',
-  exists: '이미 등록된 상품이에요.',
+  featured: '피카바이픽으로 등록했어요. 순위는 끌어서 바꿀 수 있어요.',
 };
 
 export default async function Admin({ searchParams }: { searchParams: Promise<{ done?: string | string[] }> }) {
   if (!(await isAdmin())) return <LoginForm />;
   const { done } = await searchParams;
+  const places = new Map<string, Featured[]>();
+  for (const pick of await listFeatured()) places.set(pick.place, [...(places.get(pick.place) ?? []), pick]);
   const groups = new Map<string, GroupedPick[]>();
   for (const pick of await listPicks()) groups.set(pick.group, [...(groups.get(pick.group) ?? []), pick]);
 
@@ -30,10 +32,26 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
         </form>
       </section>
       <section className="card admin">
-        <h2 className="market-title">순위 바꾸기</h2>
-        <p className="market-note">{groups.size ? '오른쪽 손잡이(≡)를 잡고 끌어 옮기면 바로 저장돼요. 뷰티 상품은 종류를 검색하면 3위까지 추천에 나와요. 토너·세럼·크림처럼 피카바이픽이 있는 종류는 고른 상품 하나만 보여줘서 이 순위가 나오지 않아요.' : '아직 등록한 상품이 없어요.'}</p>
-        {[...groups].map(([group, picks]) => <PickSorter key={group} group={group} category={picks[0].category} initial={picks} />)}
+        <h2 className="market-title">내가 고른 피카바이픽</h2>
+        <p className="market-note">{places.size ? `검색어마다 ${MAX_PICKS}위까지 검색 결과 맨 위에 나와요. 오른쪽 손잡이(≡)를 잡고 끌어 옮기면 순위가 바로 바뀌어요.` : '아직 없어요. 위에 공유한 내용을 붙여 넣고 상품을 찾은 뒤 ‘피카바이픽으로 등록’을 누르세요.'}</p>
+        {[...places].map(([place, picks]) => (
+          <PickSorter
+            // Rows added since start a new list.
+            key={picks.map(({ key }) => key).join()}
+            group={place === picks[0].category ? `${place} 대표` : `${picks[0].category} > ${place}`}
+            initial={picks.map(({ key, query, comment }) => ({ id: String(key), query: comment ? `${query} (써봤어요: ${comment})` : query }))}
+            reorder={reorderFeatured.bind(null, place)}
+            remove={removeFeatured}
+          />
+        ))}
       </section>
+      {groups.size > 0 && (
+        <section className="card admin">
+          <h2 className="market-title">예전 추천 순위</h2>
+          <p className="market-note">피카바이픽 순위가 생기기 전에 등록한 상품이에요. 직접 고른 피카바이픽이 없는 뷰티 종류에서만 3위까지 나와요.</p>
+          {[...groups].map(([group, picks]) => <PickSorter key={group} group={group} initial={picks} reorder={reorder.bind(null, picks[0].category)} remove={remove} />)}
+        </section>
+      )}
       <form action={logout}><button className="market-link">로그아웃</button></form>
     </>
   );

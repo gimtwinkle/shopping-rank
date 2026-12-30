@@ -1,9 +1,10 @@
 'use client';
 
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
-import type { Pick } from '@/lib/server/picks';
-import { remove, reorder } from './actions';
 
+type Pick = { id: string; query: string };
+/** Both resolve to what went wrong, or null. */
+type Actions = { reorder: (ids: string[]) => Promise<string | null>; remove: (id: string) => Promise<string | null> };
 type Drag = { from: number; to: number; by: number; height: number };
 
 const moved = (items: Pick[], from: number, to: number) => {
@@ -13,7 +14,7 @@ const moved = (items: Pick[], from: number, to: number) => {
 };
 
 /** One group's picks, reordered by dragging a handle or with its arrow keys. */
-export function PickSorter({ group, category, initial }: { group: string; category: string; initial: Pick[] }) {
+export function PickSorter({ group, initial, reorder, remove }: { group: string; initial: Pick[] } & Actions) {
   const [items, setItems] = useState(initial);
   const [drag, setDrag] = useState<Drag | null>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -33,7 +34,7 @@ export function PickSorter({ group, category, initial }: { group: string; catego
   const move = (from: number, to: number) => {
     if (from === to || to < 0 || to >= items.length) return;
     const next = moved(items, from, to);
-    void save(next, () => reorder(category, next.map(({ id }) => id)));
+    void save(next, () => reorder(next.map(({ id }) => id)));
   };
 
   // Rows only shift by transforms until the drop: moving the held row in the page would end a touch.

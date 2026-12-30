@@ -1,12 +1,16 @@
 import { Suspense } from 'react';
-import Form from 'next/form';
 import Link from 'next/link';
 import { CATEGORIES } from '@/lib/categories';
 import { cleanQuery } from '@/lib/query';
 import { answeredKind } from '@/lib/server/beta-picks';
+import { featuredFor } from '@/lib/server/featured';
 import { Answer } from './beta/answer';
-import { CategoryBest, Deals, Results } from './results';
-import { SubmitButton } from './submit-button';
+import { CategoryPicks, FeaturedCard } from './featured';
+import { TypeGuide } from './type-guide';
+import { ChannelTabs } from './channel-tabs';
+import { NaverResults } from './naver-results';
+import { CategoryBest, CoupangResults, Deals, Recommended } from './results';
+import { SearchForm } from './search-form';
 
 const EXAMPLES = ['립밤', '핸드크림', '노트북', '칫솔', '러닝화', '이어폰', '텀블러', '선크림'];
 
@@ -15,13 +19,27 @@ const CATEGORY_ICONS = {
   1002: 'men', 1017: 'sports', 1024: 'health', 1011: 'baby', 1020: 'toy', 1021: 'office', 1029: 'pet',
 };
 
+/** The admin's own 피카바이픽 comes first, then the prepared answer, then one chosen from Coupang's results. */
+async function TopPick({ query, buy }: { query: string; buy: boolean }) {
+  const own = await featuredFor(query);
+  const [first] = own;
+  const answered = answeredKind(query);
+  if (answered) return <Answer kind={answered} own={own} buy={buy} />;
+  if (!first) return <Recommended query={query} buy={buy} />;
+  return (
+    <>
+      <FeaturedCard picks={own} tab={{ q: query }} buy={buy} />
+      <TypeGuide query={query} naver={!buy} />
+    </>
+  );
+}
+
 export default async function Home({ searchParams }: { searchParams: Promise<{ q?: string | string[]; c?: string | string[]; channel?: string | string[] }> }) {
   const { q, c, channel } = await searchParams;
   const query = cleanQuery((Array.isArray(q) ? q[0] : q) ?? '');
-  const answered = answeredKind(query);
   const category = query ? undefined : CATEGORIES.find(item => String(item.id) === c);
-  const market = channel === 'coupang' ? 'coupang' : 'naver';
   const target = query || category?.name;
+  const naver = Boolean(target) && channel === 'naver';
 
   return (
     <>
@@ -36,13 +54,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ q
           </div>
         )}
 
-        <Form action="/" className="ask">
-          <label className="field">
-            <span className="sr-only">살 물건</span>
-            <input key={query} name="q" defaultValue={query} placeholder="사고 싶은 물건을 검색해 보세요" maxLength={50} required />
-          </label>
-          <SubmitButton />
-        </Form>
+        <SearchForm query={query} naver={naver} />
 
         {!target && (
           <div className="examples">
@@ -64,16 +76,16 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ q
             <strong>피카바이 사용법</strong>
             <span>상품을 검색하고, 인기 순위와<br />가격을 비교해 보세요.</span>
           </summary>
-          <p>검색창에 상품명을 입력하거나 추천 검색어를 눌러 보세요. 쿠팡 검색 결과와 네이버 인기 순위를 함께 보고, 상품별 가격을 확인할 수 있어요.</p>
+          <p>검색창에 상품명을 입력하거나 추천 검색어를 눌러 보세요. 피카바이가 고른 상품과 이유, 쿠팡 상품별 가격을 볼 수 있어요. 네이버에서 인기 있는 브랜드는 따로 모아 보여드려요.</p>
         </details>
       )}
 
       {!query && (
-        <nav className="categories" aria-label="채널별 카테고리 베스트">
-          <h2 className="market-title">채널별 카테고리 베스트</h2>
+        <nav className="categories" aria-label="카테고리 베스트">
+          <h2 className="market-title">카테고리 베스트</h2>
           <div className="category-grid">
             {CATEGORIES.map(({ id, name }) => (
-              <Link key={id} href={{ pathname: '/', query: { c: id, channel: market }, hash: 'channel-best' }} prefetch={false} aria-current={id === category?.id ? 'page' : undefined}>
+              <Link key={id} href={{ pathname: '/', query: { c: id, ...(naver && { channel: 'naver' }) }, hash: 'channel-best' }} prefetch={false} aria-current={id === category?.id ? 'page' : undefined}>
                 <img src={`/categories/${CATEGORY_ICONS[id]}.svg`} alt="" width="65" height="65" />
                 {name}
               </Link>
@@ -88,32 +100,34 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ q
         </Suspense>
       )}
 
-      {category && (
-        <nav id="channel-best" className="channel-tabs" aria-label={category.name + ' 베스트 채널'}>
-          {(['naver', 'coupang'] as const).map(channel => (
-            <Link
-              key={channel}
-              href={{ pathname: '/', query: { c: category.id, channel } }}
-              aria-current={market === channel ? 'page' : undefined}
-              prefetch={false}
-              scroll={false}
-            >
-              {channel === 'coupang' ? '쿠팡' : '네이버'}
-            </Link>
-          ))}
-        </nav>
-      )}
-
-      {target && (
+      {/* The key leaves out the tab, so switching keeps the recommendation on screen and only the list reloads. */}
+      {query && (
         <Suspense
-          key={JSON.stringify([target, market])}
+          key={query}
           fallback={
             <div className="card loading" role="status">
-              <p className="loading-title"><span className="dot" aria-hidden /> “{target}” 찾아보는 중…</p>
+              <p className="loading-title"><span className="dot" aria-hidden /> “{query}” 추천을 고르는 중…</p>
             </div>
           }
         >
-          {category ? <CategoryBest category={category} market={market} /> : answered ? <Answer key={answered} kind={answered} /> : <Results query={query} />}
+          <TopPick query={query} buy={!naver} />
+        </Suspense>
+      )}
+
+      {category && (
+        <Suspense key={category.id} fallback={null}>
+          <CategoryPicks category={category} buy={!naver} />
+        </Suspense>
+      )}
+
+      {target && <ChannelTabs params={category ? { c: category.id } : { q: query }} current={naver ? 'naver' : 'coupang'} />}
+
+      {target && (
+        <Suspense
+          key={`${target}-${naver ? 'naver' : 'coupang'}`}
+          fallback={<div className="card loading" role="status"><p className="market-note">{naver ? '네이버 클릭 데이터를 확인하는 중…' : '쿠팡 상품을 찾아보는 중…'}</p></div>}
+        >
+          {naver ? <NaverResults query={query} category={category} /> : category ? <CategoryBest category={category} /> : <CoupangResults query={query} />}
         </Suspense>
       )}
     </>
