@@ -1,6 +1,11 @@
+import Link from 'next/link';
 import { connection } from 'next/server';
 import { Suspense } from 'react';
-import { answerFor, buyLinks, photoOf } from '@/lib/server/beta-picks';
+import { answerFor, buyLink, photoOf } from '@/lib/server/beta-picks';
+import { otherReason, pickReason, unitPrice } from '@/lib/reasons';
+import type { FeaturedProduct } from '@/lib/server/featured';
+import { FeaturedCard } from '../featured';
+import { TypeGuide } from '../type-guide';
 import { Feedback } from './feedback';
 
 const spoken = (date: string) => {
@@ -21,7 +26,9 @@ const Photo = ({ name, coupangId }: Pictured) => (
   <Suspense fallback={<div className="beta-photo" />}><Picture name={name} coupangId={coupangId} /></Suspense>
 );
 
-function Price({ price, size, store, checkedOn, wow }: { price: number; size: string; store: string; checkedOn: string; wow?: boolean }) {
+type Priced = { price: number; size: string; store: string; checkedOn: string; wow?: boolean };
+
+function Price({ price, size, store, checkedOn, wow }: Priced) {
   return (
     <p className="beta-price">
       <strong>{price.toLocaleString('ko-KR')}원{wow && <em>와우 회원가</em>}</strong>
@@ -30,21 +37,45 @@ function Price({ price, size, store, checkedOn, wow }: { price: number; size: st
   );
 }
 
-const Buy = ({ url, store, main }: { url: string; store: string; main?: boolean }) => (
-  <a className={main ? 'buy buy-wide' : 'buy'} href={url} target="_blank" rel="noopener noreferrer nofollow sponsored">
+const won = (price: number) => `${Math.round(price).toLocaleString('ko-KR')}원`;
+
+/** What one costs, and one gram, ml or sheet of it. */
+function UnitPrice({ price, size, store, checkedOn, wow }: Priced) {
+  const { count, each, unit, perUnit } = unitPrice({ price, size });
+  return (
+    <p className="beta-price">
+      <strong>
+        {count > 1 && '한 개 '}{won(each)}
+        {perUnit !== null && <small> (1{unit}당 {won(perUnit)})</small>}
+        {wow && <em>와우 회원가</em>}
+      </strong>
+      <span>{size}{count > 1 && ` ${won(price)}`} · {store} · {spoken(checkedOn)} 기준</span>
+    </p>
+  );
+}
+
+const Buy = ({ url, store }: { url: string; store: string }) => (
+  <a className="buy buy-wide" href={url} target="_blank" rel="noopener noreferrer nofollow sponsored">
     {store}에서 구매하러 가기
   </a>
 );
 
-/** One product to buy and why, for a kind in content/picks.json. */
-export async function Answer({ kind }: { kind: string }) {
+/** One product to buy and why, for a kind in content/picks.json. The admin's `own` picks take its place: a lone one leaves it among the alternatives. */
+export async function Answer({ kind, buy = true, own = [] }: { kind: string; buy?: boolean; own?: FeaturedProduct[] }) {
   // The links are looked up per visit, not while building.
   await connection();
   const answer = answerFor(kind);
   if (!answer) return null;
-  const { section, category, channels, dataDate, pick, alternatives, note } = answer;
-  const links = await buyLinks(answer);
-  const inStock = alternatives.filter(({ soldOut }) => !soldOut);
+  const { section, category, pick } = answer;
+  const alternatives = own.length > 1 ? [] : own.length
+    ? [{ ...pick, label: '여러 쇼핑몰 인기 종합', tried: undefined }, ...answer.alternatives].filter(({ coupangId }) => coupangId.split('?')[0] !== own[0].id).slice(0, 2)
+    : answer.alternatives;
+  // Naver's tab may not hold a purchase link, so there it leads to Coupang's tab instead.
+  const link = buy && !own.length ? await buyLink(pick) : null;
+  const inStock = await Promise.all(alternatives.filter(({ soldOut }) => !soldOut).map(async item => (
+    // Only what 피카바이 has used itself gets a link besides the pick.
+    { ...item, link: buy && item.tried ? await buyLink(item) : null }
+  )));
 
   const pickCard = (
     <section className="card recommend beta-pick" key="pick">
@@ -58,29 +89,19 @@ export async function Answer({ kind }: { kind: string }) {
           <Price {...pick} />
         </div>
       </div>
-      <p className="beta-reason">{pick.reason}</p>
+      <p className="beta-reason">{pickReason(pick, inStock)}</p>
       {pick.comment.trim() && <blockquote>{pick.comment}</blockquote>}
-      {!pick.soldOut && <Buy url={links[pick.coupangId]} store={pick.store} main />}
+      {!pick.soldOut && (link
+        ? <Buy url={link} store={pick.store} />
+        : <Link className="buy buy-wide" href={{ pathname: '/', query: { q: kind } }} prefetch={false}>쿠팡 탭에서 구매하기 →</Link>)}
     </section>
   );
 
-  const why = (
-    <details className="card beta-why" key="why">
-      <summary>왜 이 상품인가요?</summary>
-      <dl>
-        <dt>어떻게 골랐나요?</dt>
-        <dd>올리브영과 쿠팡의 {category} 인기 목록에 함께 오른 상품을 추리고, {channels.includes('네이버') ? '네이버에서 많이 찾아본 정도까지 ' : ''}종합해 하나를 뽑은 결과예요. 직접 써본 후기는 아니에요. {note}</dd>
-        <dt>어디를 참고했나요?</dt>
-        <dd>{channels.join(', ')}</dd>
-        <dt>언제 자료인가요?</dt>
-        <dd>{spoken(dataDate)}에 확인한 자료예요. 가격과 재고는 그 뒤로 바뀌었을 수 있어요. ‘와우 회원가’는 쿠팡 와우 회원에게 할인된 가격이라 회원이 아니면 더 비쌀 수 있어요.</dd>
-      </dl>
-    </details>
-  );
+  const types = <TypeGuide key="types" query={kind} naver={!buy} />;
 
   const others = inStock.length > 0 && (
     <section className="card beta-others" key="others">
-      <h2 className="market-title">{pick.soldOut ? '대신 이 상품은 어때요?' : '이런 선택도 있어요'}</h2>
+      <h2 className="market-title">{pick.soldOut && !own.length ? '대신 이 상품은 어때요?' : '이런 선택도 있어요'}</h2>
       <ul>
         {inStock.map(item => (
           <li key={item.coupangId}>
@@ -88,9 +109,13 @@ export async function Answer({ kind }: { kind: string }) {
             <div>
               <span className="beta-label">{item.label}</span>
               <h3>{item.name}</h3>
-              <p className="beta-fits">{item.fits}</p>
-              <Price {...item} />
-              <Buy url={links[item.coupangId]} store={item.store} />
+              <UnitPrice {...item} />
+              <p className="beta-fits">
+                {/* Under the admin's own pick, a comparison with 피카바이픽 would mean the wrong product. */}
+                {!own.length ? otherReason(item, pick) : item.coupangId === pick.coupangId ? pickReason(item, []) : '여러 쇼핑몰의 인기 목록에 함께 올랐어요.'}
+              </p>
+              {item.tried && <blockquote><b>피카바이가 써봤어요</b>{item.tried}</blockquote>}
+              {item.link && <Buy url={item.link} store={item.store} />}
             </div>
           </li>
         ))}
@@ -101,10 +126,12 @@ export async function Answer({ kind }: { kind: string }) {
   return (
     <div className="beta">
       <p className="beta-topic">{section} · {category} <span>베타</span></p>
-      <h1>그래서 뭐 사면 돼?</h1>
-      {pick.soldOut ? [others, pickCard, why] : [pickCard, why, others]}
-      <Feedback kind={kind} />
-      <p className="disclosure">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+      <h1>그래서?</h1>
+      {own.length ? [<FeaturedCard key="own" picks={own} tab={{ q: kind }} buy={buy} />, types, others]
+        : pick.soldOut ? [others, pickCard, types] : [pickCard, types, others]}
+      {/* Its answers are kept by kind, about the pick in content/picks.json. */}
+      {!own.length && <Feedback kind={kind} />}
+      {buy && !own.length && <p className="disclosure">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>}
     </div>
   );
 }

@@ -74,20 +74,6 @@ export async function picksFor(query: string): Promise<GroupedPick[]> {
   }
 }
 
-/** Adds to the end of its category. False when it was registered already. */
-export async function addPick({ id, query, category }: Pick) {
-  const db = await database();
-  const { meta } = await db
-    .prepare(
-      `INSERT INTO picks (id, query, category, position)
-       SELECT ?1, ?2, ?3, COALESCE(MAX(position), 0) + 1 FROM picks WHERE category = ?3
-       ON CONFLICT (id) DO NOTHING`,
-    )
-    .bind(id, query, category)
-    .run();
-  return meta.changes > 0;
-}
-
 export async function deletePick(id: string) {
   await (await database()).prepare('DELETE FROM picks WHERE id = ?').bind(id).run();
 }
